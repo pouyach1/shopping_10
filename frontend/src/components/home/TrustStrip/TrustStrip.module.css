@@ -1,93 +1,203 @@
 .strip {
-  background: #f1efe9;
-  border-bottom: 1px solid rgba(26, 26, 26, 0.06);
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid rgba(184, 155, 94, 0.18);
+  border-bottom: 1px solid rgba(26, 26, 26, 0.07);
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(214, 189, 134, 0.12), transparent 68%),
+    #f6f4ee;
 }
 
 .list {
-  list-style: none;
-  margin: 0 auto;
-  padding: 1rem 1.25rem;
-  max-width: 1280px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 18px clamp(14px, 4vw, 24px);
+  direction: rtl;
+  list-style: none;
 }
 
 .item {
+  position: relative;
   min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(184, 155, 94, 0.2);
+  border-radius: 16px;
+  background: rgba(255, 254, 250, 0.72);
+  box-shadow: 0 3px 14px rgba(49, 42, 30, 0.035);
+  transition:
+    transform 280ms var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color 240ms ease,
+    background-color 240ms ease,
+    box-shadow 280ms ease;
+}
+
+.item::before {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 18px;
+  width: 30px;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: linear-gradient(90deg, transparent, #b89b5e, transparent);
+  content: '';
+  transition:
+    width 280ms var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1)),
+    opacity 240ms ease;
+  opacity: 0.72;
 }
 
 .link {
   display: flex;
-  align-items: flex-start;
-  gap: 0.65rem;
-  min-height: 44px;
-  padding: 0.35rem 0;
+  align-items: center;
+  gap: 11px;
+  min-height: 82px;
+  padding: 13px;
+  border-radius: inherit;
   color: inherit;
   text-decoration: none;
-  border-radius: 6px;
-  transition: transform var(--motion-micro, 180ms) var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
-}
-
-.link:hover strong {
-  color: #000;
 }
 
 .link:focus-visible {
-  outline: 2px solid #1a1a1a;
-  outline-offset: 3px;
-  border-radius: 4px;
+  outline: 2px solid #9a7c43;
+  outline-offset: -3px;
 }
 
 .icon {
+  position: relative;
   display: grid;
+  flex: 0 0 42px;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  border-radius: 999px;
-  background: rgba(26, 26, 26, 0.05);
-  color: #1a1a1a;
-  transition: transform var(--motion-micro, 180ms) var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
+  width: 42px;
+  height: 42px;
+  overflow: hidden;
+  border: 1px solid rgba(184, 155, 94, 0.24);
+  border-radius: 14px;
+  background: linear-gradient(145deg, #fffdf8, #f1eadb);
+  color: #947642;
+  transition:
+    transform 300ms var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-radius 300ms ease,
+    color 240ms ease,
+    background-color 240ms ease;
+}
+
+.icon::after {
+  position: absolute;
+  inset: -20% auto -20% -70%;
+  width: 45%;
+  transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.78), transparent);
+  content: '';
+}
+
+.icon svg {
+  position: relative;
+  z-index: 1;
+  width: 19px;
+  height: 19px;
 }
 
 .text {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 3px;
   min-width: 0;
+  text-align: right;
 }
 
 .text strong {
+  color: #29261f;
   font-family: 'Vazirmatn', Tahoma, sans-serif;
-  font-size: 0.8125rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  color: #1a1a1a;
-  transition: color var(--motion-micro, 180ms) ease;
+  line-height: 1.55;
+  transition: color 220ms ease;
 }
 
 .text span {
+  color: #777166;
   font-family: 'Vazirmatn', Tahoma, sans-serif;
-  font-size: 0.72rem;
-  line-height: 1.6;
-  color: #6b6b6b;
+  font-size: 0.68rem;
+  line-height: 1.65;
+  transition: color 220ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .link:hover .icon {
-    transform: scale(1.06);
+  .item:hover,
+  .item:focus-within {
+    transform: translateY(-4px);
+    border-color: rgba(184, 155, 94, 0.48);
+    background: #fffefa;
+    box-shadow: 0 12px 28px rgba(49, 42, 30, 0.1);
+  }
+
+  .item:hover::before,
+  .item:focus-within::before {
+    width: 54px;
+    opacity: 1;
+  }
+
+  .item:hover .icon,
+  .item:focus-within .icon {
+    transform: rotate(-5deg) scale(1.05);
+    border-radius: 50%;
+    color: #735b2f;
+  }
+
+  .item:hover .icon::after,
+  .item:focus-within .icon::after {
+    animation: iconShine 700ms ease-out;
+  }
+
+  .item:hover .text strong,
+  .item:focus-within .text strong {
+    color: #92733b;
+  }
+
+  .item:hover .text span,
+  .item:focus-within .text span {
+    color: #5f594e;
+  }
+}
+
+@keyframes iconShine {
+  from {
+    transform: translateX(0) skewX(-20deg);
+  }
+  to {
+    transform: translateX(360%) skewX(-20deg);
   }
 }
 
 @media (min-width: 768px) {
   .list {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    padding: 1.15rem 2rem;
-    gap: 1rem;
+    gap: 14px;
+    padding: 22px 2rem;
   }
 
   .link {
-    align-items: center;
+    min-height: 88px;
+    gap: 13px;
+    padding: 15px;
+  }
+
+  .icon {
+    flex-basis: 46px;
+    width: 46px;
+    height: 46px;
+  }
+
+  .text strong {
+    font-size: 0.84rem;
+  }
+
+  .text span {
+    font-size: 0.72rem;
   }
 }
 
@@ -97,14 +207,57 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .link,
-  .icon,
+@media (max-width: 359px) {
+  .list {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+
+  .link {
+    min-height: 76px;
+    gap: 8px;
+    padding: 10px 8px;
+  }
+
+  .icon {
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+  }
+
+  .icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
   .text strong {
+    font-size: 0.72rem;
+  }
+
+  .text span {
+    font-size: 0.62rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item,
+  .item::before,
+  .icon,
+  .text strong,
+  .text span {
     transition: none;
   }
 
-  .link:hover .icon {
+  .item:hover,
+  .item:focus-within,
+  .item:hover .icon,
+  .item:focus-within .icon {
     transform: none;
+  }
+
+  .item:hover .icon::after,
+  .item:focus-within .icon::after {
+    animation: none;
   }
 }

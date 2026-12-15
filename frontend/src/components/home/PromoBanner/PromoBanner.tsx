@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 
 import { Reveal } from '../../ui/Reveal';
 
@@ -25,15 +26,22 @@ export function PromoBanner({
     <section className={styles.promoBanner} aria-labelledby="home-promo-title">
       <Reveal variant="editorial" className={styles.revealWrap}>
         <div className={styles.bannerInner}>
-          <img
-            src={imageSrc}
-            alt={imageAlt}
-            className={styles.backgroundImage}
-            loading="lazy"
-            decoding="async"
-          />
-          <div className={styles.overlay} aria-hidden="true" />
+          <div className={styles.imageFrame}>
+            <img
+              src={imageSrc}
+              alt={imageAlt}
+              className={styles.backgroundImage}
+              width={1536}
+              height={1024}
+              loading="lazy"
+              decoding="async"
+            />
+            <span className={styles.imageCaption} aria-hidden="true">
+              LUXORA / THE ACCESSORY EDIT
+            </span>
+          </div>
           <div className={styles.content}>
+            <p className={styles.eyebrow}>THE LUXORA ACCESSORY EDIT</p>
             <h2 id="home-promo-title" className={styles.title}>
               {title}
             </h2>
@@ -41,7 +49,8 @@ export function PromoBanner({
               <p className={styles.description}>{description}</p>
             ) : null}
             <Link to={ctaHref} className={styles.cta}>
-              {ctaLabel}
+              <span>{ctaLabel}</span>
+              <ArrowLeft size={17} strokeWidth={1.6} aria-hidden="true" />
             </Link>
           </div>
         </div>

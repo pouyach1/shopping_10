@@ -1,3 +1,4 @@
+
 # Backups
 *.backup
 *.bak
@@ -11,9 +12,23 @@ update_*.py
 # Local notes
 job.txt
 
+# Environment variables
+.env
+.env.*
+!.env.example
+!.env.*.example
+
 # Generated files
 dist/
 node_modules/
 test-results/
 playwright-report/
 blob-report/
+coverage/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

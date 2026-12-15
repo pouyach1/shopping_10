@@ -1,8 +1,8 @@
 /**
  * Customer profile authentication.
  *
- * When VITE_API_BASE_URL is set, login uses POST /api/v1/auth/login.
- * Otherwise falls back to local demo credentials for UI-only development.
+ * When VITE_API_BASE_URL is set, customer login and registration use the
+ * backend auth API. Login falls back to demo credentials in UI-only development.
  */
 
 import { API_BASE_URL, isApiEnabled } from '../config/api';
@@ -34,6 +34,8 @@ export type ProfileAuthErrorCode =
   | 'empty_identifier'
   | 'empty_password'
   | 'invalid_credentials'
+  | 'registration_failed'
+  | 'registration_unavailable'
   | 'service_unavailable';
 
 export class ProfileAuthError extends Error {
@@ -64,7 +66,9 @@ export const PROFILE_AUTH_MESSAGES: Record<ProfileAuthErrorCode, string> = {
   empty_identifier: 'شماره موبایل یا ایمیل را وارد کنید.',
   empty_password: 'رمز عبور را وارد کنید.',
   invalid_credentials: 'اطلاعات ورود صحیح نیست.',
-  service_unavailable: 'ارتباط با سرویس ورود برقرار نشد.',
+  registration_failed: 'ثبت‌نام انجام نشد. اطلاعات واردشده را بررسی کنید.',
+  registration_unavailable: 'برای ثبت‌نام، سرویس حساب کاربری باید فعال باشد.',
+  service_unavailable: 'ارتباط با سرویس حساب کاربری برقرار نشد.',
 };
 
 function normalizeIdentifier(value: string): string {
@@ -141,25 +145,36 @@ function delay(ms: number): Promise<void> {
   });
 }
 
-async function loginViaApi(input: {
-  identifier: string;
-  password: string;
-  remember?: boolean;
-}): Promise<ProfileSession> {
+interface AuthApiResponse {
+  message?: string;
+  data?: {
+    accessToken?: string;
+    user?: {
+      id: string;
+      firstName: string;
+      lastName: string;
+      phone?: string;
+      email?: string;
+    };
+  };
+}
+
+async function authenticateViaApi(
+  endpoint: 'login' | 'register',
+  body: Record<string, string | boolean>,
+  identifier: string,
+  remember: boolean,
+): Promise<ProfileSession> {
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}/api/v1/auth/login`, {
+    response = await fetch(`${API_BASE_URL}/api/v1/auth/${endpoint}`, {
       method: 'POST',
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
       },
       credentials: 'include',
-      body: JSON.stringify({
-        identifier: input.identifier.trim(),
-        password: input.password,
-        remember: Boolean(input.remember),
-      }),
+      body: JSON.stringify(body),
     });
   } catch {
     throw new ProfileAuthError(
@@ -168,24 +183,16 @@ async function loginViaApi(input: {
     );
   }
 
-  const json = (await response.json().catch(() => null)) as {
-    message?: string;
-    data?: {
-      accessToken?: string;
-      user?: {
-        id: string;
-        firstName: string;
-        lastName: string;
-        phone?: string;
-        email?: string;
-      };
-    };
-  } | null;
+  const json = (await response.json().catch(() => null)) as
+    | AuthApiResponse
+    | null;
 
   if (!response.ok || !json?.data?.accessToken || !json.data.user) {
+    const errorCode =
+      endpoint === 'login' ? 'invalid_credentials' : 'registration_failed';
     throw new ProfileAuthError(
-      'invalid_credentials',
-      json?.message || PROFILE_AUTH_MESSAGES.invalid_credentials,
+      errorCode,
+      json?.message || PROFILE_AUTH_MESSAGES[errorCode],
     );
   }
 
@@ -194,7 +201,7 @@ async function loginViaApi(input: {
     customer: {
       id: user.id,
       name: `${user.firstName} ${user.lastName}`.trim(),
-      identifier: user.phone || user.email || input.identifier.trim(),
+      identifier: user.phone || user.email || identifier,
       phone: user.phone,
       email: user.email,
     },
@@ -202,9 +209,17 @@ async function loginViaApi(input: {
     accessToken: json.data.accessToken,
   };
 
-  writeProfileSession(session, Boolean(input.remember));
+  writeProfileSession(session, remember);
   await onAuthLoginSuccess();
   return session;
+}
+
+export interface RegisterCustomerInput {
+  firstName: string;
+  lastName: string;
+  password: string;
+  phone?: string;
+  email?: string;
 }
 
 async function loginViaDemo(input: {
@@ -264,10 +279,55 @@ export async function loginCustomer(input: {
   }
 
   if (isApiEnabled()) {
-    return loginViaApi(input);
+    return authenticateViaApi(
+      'login',
+      {
+        identifier,
+        password,
+        remember: Boolean(input.remember),
+      },
+      identifier,
+      Boolean(input.remember),
+    );
   }
 
   return loginViaDemo(input);
+}
+
+export async function registerCustomer(
+  input: RegisterCustomerInput,
+): Promise<ProfileSession> {
+  const phone = input.phone?.trim();
+  const email = input.email?.trim();
+
+  if (!phone && !email) {
+    throw new ProfileAuthError(
+      'empty_identifier',
+      PROFILE_AUTH_MESSAGES.empty_identifier,
+    );
+  }
+
+  if (!isApiEnabled()) {
+    throw new ProfileAuthError(
+      'registration_unavailable',
+      PROFILE_AUTH_MESSAGES.registration_unavailable,
+    );
+  }
+
+  const identifier = phone || email || '';
+
+  return authenticateViaApi(
+    'register',
+    {
+      firstName: input.firstName.trim(),
+      lastName: input.lastName.trim(),
+      password: input.password,
+      ...(phone ? { phone } : {}),
+      ...(email ? { email } : {}),
+    },
+    identifier,
+    true,
+  );
 }
 
 export function logoutCustomer(): void {

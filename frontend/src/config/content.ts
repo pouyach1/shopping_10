@@ -1,22 +1,21 @@
 /**
- * LUXORA CONTENT CONFIG — Persian-first Home copy.
+ * Shared LUXORA home page content.
  */
 
 export const homeContent = {
   hero: {
-    eyebrow: 'لوکسورا',
-    title: 'جزئیاتی که استایل شما را می‌سازند',
-    description:
-      'مجموعه‌ای منتخب از پوشاک و اکسسوری برای کسانی که به کیفیت و جزئیات اهمیت می‌دهند.',
+    eyebrow: 'THE LUXORA EDIT / 2026',
+    title: 'The art of\neveryday.',
+    description: 'Modern essentials, thoughtfully selected.',
     primaryCta: {
-      label: 'مشاهده فروشگاه',
+      label: 'Explore the collection',
       href: '/shop',
     },
   },
 
   categories: {
     title: 'دسته‌بندی‌ها',
-    description: 'مسیر سریع به آنچه می‌خواهید',
+    description: 'A quick path to your next favorite.',
   },
 
   bestSellers: {

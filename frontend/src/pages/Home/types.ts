@@ -34,6 +34,7 @@ export interface SocialImage {
   id: string;
   imageSrc: string;
   imageAlt: string;
+  caption: string;
   href: string;
 }
 
@@ -75,6 +76,7 @@ export interface CategoryBannerItem {
   type: CategoryBannerType;
   src: string;
   poster?: string;
+  imageAlt?: string;
   eyebrow?: string;
   title: string;
   description?: string;

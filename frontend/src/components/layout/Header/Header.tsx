@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Search,
   Heart,
@@ -27,6 +27,7 @@ interface HeaderProps {
   onCart?: () => void;
   logo?: string;
   logoLatin?: string;
+  isHome?: boolean;
 }
 
 interface MegaMenuItem {
@@ -96,8 +97,10 @@ export function Header({
   onCart,
   logo = 'لوکسورا',
   logoLatin = 'LUXORA',
+  isHome = false,
 }: HeaderProps) {
   const navigate = useNavigate();
+  const location = useLocation();
   const { itemCount: cartCount } = useCart();
   const { itemCount: wishlistCount } = useWishlist();
   const { isAuthenticated, customer, logout } = useProfileAuth();
@@ -213,9 +216,25 @@ export function Header({
   const hasMegaMenu = (itemId: string): boolean =>
     itemId === 'shop' || itemId === 'categories';
 
+  const isNavItemActive = (item: NavItem): boolean => {
+    if (item.id === 'categories') {
+      return location.pathname.startsWith('/category/');
+    }
+    if (item.id === 'shop') return location.pathname === '/shop';
+    return (
+      item.href !== '/shop' &&
+      (location.pathname === item.href ||
+        location.pathname.startsWith(`${item.href}/`))
+    );
+  };
+
   return (
     <>
-      <header className={`${styles.header} ${isSticky ? styles.sticky : ''}`}>
+      <header
+        className={`${styles.header} ${isHome ? styles.headerHome : ''} ${
+          isSticky ? styles.sticky : ''
+        }`}
+      >
         <div className={styles.headerInner}>
           <Link to="/" className={styles.logo} aria-label={logo}>
             <span className={styles.logoText}>{logo}</span>
@@ -224,32 +243,41 @@ export function Header({
 
           <nav className={styles.desktopNav} aria-label="منوی اصلی">
             <ul className={styles.navList}>
-              {navItems.map((item) => (
-                <li
-                  key={item.id}
-                  className={styles.navItem}
-                  onMouseEnter={() =>
-                    hasMegaMenu(item.id)
-                      ? handleMegaMenuEnter(item.id)
-                      : undefined
-                  }
-                  onMouseLeave={() =>
-                    hasMegaMenu(item.id) ? handleMegaMenuLeave() : undefined
-                  }
-                >
-                  <Link to={item.href} className={styles.navLink}>
-                    {item.label}
-                    {hasMegaMenu(item.id) ? (
-                      <ChevronDown
-                        size={14}
-                        strokeWidth={1.5}
-                        className={styles.chevron}
-                        aria-hidden="true"
-                      />
-                    ) : null}
-                  </Link>
-                </li>
-              ))}
+              {navItems.map((item) => {
+                const active = isNavItemActive(item);
+                return (
+                  <li
+                    key={item.id}
+                    className={styles.navItem}
+                    onMouseEnter={() =>
+                      hasMegaMenu(item.id)
+                        ? handleMegaMenuEnter(item.id)
+                        : undefined
+                    }
+                    onMouseLeave={() =>
+                      hasMegaMenu(item.id) ? handleMegaMenuLeave() : undefined
+                    }
+                  >
+                    <Link
+                      to={item.href}
+                      className={`${styles.navLink} ${
+                        active ? styles.navLinkActive : ''
+                      }`}
+                      aria-current={active ? 'page' : undefined}
+                    >
+                      {item.label}
+                      {hasMegaMenu(item.id) ? (
+                        <ChevronDown
+                          size={14}
+                          strokeWidth={1.5}
+                          className={styles.chevron}
+                          aria-hidden="true"
+                        />
+                      ) : null}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </nav>
 

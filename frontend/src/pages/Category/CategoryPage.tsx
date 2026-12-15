@@ -39,8 +39,10 @@ export function CategoryPage() {
       <CategoryBanner category={slug} />
 
       <CatalogResults
+        id="category-products"
         title={CATEGORY_TITLES[slug]}
         eyebrow="LUXORA CATEGORY"
+        categoryId={slug}
         initialCategories={[slug]}
       />
     </div>

@@ -1,10 +1,13 @@
 .instagram {
-  padding: var(--spacing-4xl) var(--spacing-md);
-  background-color: var(--color-cream-100);
+  padding: clamp(54px, 7vw, 94px) 24px;
+  border-bottom: 1px solid rgba(41, 38, 31, 0.12);
+  background: var(--color-background, #f5f0e8);
+  color: #29261f;
   opacity: 0;
   transform: translateY(20px);
-  transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .visible {
@@ -15,84 +18,344 @@
 .instagramInner {
   max-width: 1280px;
   margin: 0 auto;
-  text-align: center;
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 36px;
+  margin-bottom: 34px;
+}
+
+.heading {
+  max-width: 720px;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 15px;
+  color: #947642;
+  direction: ltr;
+  font-family: var(--font-english-body, Inter, system-ui, sans-serif);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.19em;
+}
+
+.eyebrow::before {
+  width: 28px;
+  height: 1px;
+  background: #b89b5e;
+  content: '';
 }
 
 .title {
-  font-size: var(--font-size-h3);
-  margin-bottom: var(--spacing-sm);
+  margin: 0;
+  color: #29261f;
+  font-family: 'Vazirmatn', Tahoma, sans-serif;
+  font-size: clamp(1.55rem, 3vw, 2.25rem);
+  font-weight: 500;
+  line-height: 1.55;
+  text-wrap: balance;
 }
 
-.handle {
-  display: inline-flex;
+.description {
+  max-width: 58ch;
+  margin: 10px 0 0;
+  color: #716b60;
+  font-family: 'Vazirmatn', Tahoma, sans-serif;
+  font-size: 0.88rem;
+  line-height: 1.9;
+}
+
+.actions {
+  display: flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  font-size: var(--font-size-body-small);
-  color: var(--color-charcoal-500);
-  margin-bottom: var(--spacing-xl);
-  text-decoration: none;
+  gap: 10px;
+  flex: 0 0 auto;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--spacing-sm);
+.followLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 15px;
+  border: 1px solid rgba(184, 155, 94, 0.45);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.5);
+  color: #29261f;
+  font-family: 'Vazirmatn', Tahoma, sans-serif;
+  font-size: 0.78rem;
+  text-decoration: none;
+  transition:
+    color 240ms ease,
+    border-color 240ms ease,
+    background-color 240ms ease,
+    transform 240ms ease;
+}
+
+.followLink svg {
+  color: #947642;
+}
+
+.followLink:hover {
+  transform: translateY(-2px);
+  border-color: #b89b5e;
+  background: #fff;
+  color: #1a1a1a;
+}
+
+.followLink:focus-visible,
+.carouselButton:focus-visible,
+.imageLink:focus-visible {
+  outline: 2px solid #9a7c43;
+  outline-offset: 4px;
+}
+
+.carouselControls {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.slideCount {
+  min-width: 42px;
+  margin-inline-end: 4px;
+  color: #8c8375;
+  font-family: var(--font-english-body, Inter, system-ui, sans-serif);
+  font-size: 0.65rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.carouselButton {
+  display: inline-flex;
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(41, 38, 31, 0.22);
+  border-radius: 50%;
+  background: transparent;
+  color: #29261f;
+  cursor: pointer;
+  transition:
+    color 220ms ease,
+    border-color 220ms ease,
+    background-color 220ms ease,
+    transform 220ms ease;
+}
+
+.carouselButton:hover {
+  transform: translateY(-2px);
+  border-color: #29261f;
+  background: #29261f;
+  color: #fffdf8;
+}
+
+.carouselButton:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: clamp(440px, 47vw, 610px);
+  overflow: hidden;
+  perspective: 1500px;
+  transform-style: preserve-3d;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+.stageDragging .imageLink {
+  transition: none;
 }
 
 .imageLink {
-  aspect-ratio: 1 / 1;
-  border-radius: var(--radius-sm);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: clamp(220px, 27vw, 350px);
+  aspect-ratio: 2 / 3;
   overflow: hidden;
-  opacity: 0;
-  transform: scale(0.95);
-  transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  border: 1px solid rgba(255, 253, 248, 0.24);
+  border-radius: 9px;
+  background: #29261f;
+  color: #fffdf8;
+  isolation: isolate;
+  text-decoration: none;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  transition:
+    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 760ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.visible .imageLink {
-  opacity: 1;
-  transform: scale(1);
+.imageLink:focus-visible {
+  z-index: 20 !important;
 }
 
 .image {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform var(--transition-slow);
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cardShade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(19, 17, 15, 0.24) 0%,
+    transparent 34%,
+    rgba(19, 17, 15, 0.62) 100%
+  );
+  transition: background-color 350ms ease;
+}
+
+.cardContent {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(14px, 1.8vw, 22px);
+  direction: rtl;
+}
+
+.cardLabel {
+  align-self: flex-start;
+  color: rgba(255, 253, 248, 0.92);
+  direction: ltr;
+  font-family: var(--font-english-body, Inter, system-ui, sans-serif);
+  font-size: 0.56rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+}
+
+.cardBottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cardCaption {
+  max-width: 19ch;
+  font-family: 'Vazirmatn', Tahoma, sans-serif;
+  font-size: clamp(0.82rem, 1.1vw, 0.98rem);
+  font-weight: 500;
+  line-height: 1.8;
+}
+
+.cardArrow {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 253, 248, 0.56);
+  border-radius: 50%;
+  color: #fffdf8;
+  transition:
+    color 260ms ease,
+    background-color 260ms ease,
+    border-color 260ms ease,
+    transform 260ms ease;
 }
 
 .imageLink:hover .image {
-  transform: scale(1.05);
+  transform: scale(1.055);
 }
 
-/* Tablet */
-@media (min-width: 768px) {
-  .grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
+.imageLink:hover .cardArrow {
+  transform: translate(-2px, -2px);
+  border-color: #e4cf9d;
+  background: #e4cf9d;
+  color: #29261f;
 }
 
-/* Desktop */
 @media (min-width: 1024px) {
+  .stage {
+    height: clamp(540px, 47vw, 610px);
+  }
+}
+
+@media (max-width: 767px) {
   .instagram {
-    padding: var(--spacing-6xl) var(--spacing-xl);
+    padding: 52px 16px;
   }
 
-  .grid {
-    grid-template-columns: repeat(6, 1fr);
+  .header {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 22px;
+    margin-bottom: 24px;
+  }
+
+  .title {
+    font-size: clamp(1.45rem, 7vw, 1.85rem);
+  }
+
+  .description {
+    margin-top: 8px;
+    font-size: 0.8rem;
+  }
+
+  .actions {
+    justify-content: space-between;
+  }
+
+  .stage {
+    height: clamp(410px, 112vw, 480px);
+    margin-inline: -8px;
+    width: calc(100% + 16px);
+  }
+
+  .imageLink {
+    width: min(76vw, 260px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .instagram {
-    opacity: 1;
-    transform: none;
+  .instagram,
+  .imageLink,
+  .image,
+  .followLink,
+  .carouselButton,
+  .cardArrow {
     transition: none;
   }
 
-  .imageLink {
+  .instagram,
+  .visible {
     opacity: 1;
     transform: none;
-    transition: none;
+  }
+
+  .imageLink:hover .image,
+  .followLink:hover,
+  .carouselButton:hover,
+  .imageLink:hover .cardArrow {
+    transform: none;
   }
 }

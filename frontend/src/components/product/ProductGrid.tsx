@@ -6,6 +6,7 @@ interface ProductGridProps {
   products: Product[];
   columns?: 2 | 3 | 4 | 5 | 6;
   gap?: 'sm' | 'md' | 'lg';
+  cardVariant?: 'standard' | 'editorial' | 'category';
   /** Mark each card for Reveal stagger parents. */
   revealChildren?: boolean;
 }
@@ -14,6 +15,7 @@ export function ProductGrid({
   products,
   columns = 5,
   gap = 'md',
+  cardVariant = 'standard',
   revealChildren = false,
 }: ProductGridProps) {
   const columnClass = {
@@ -38,7 +40,7 @@ export function ProductGrid({
           className={styles.cell}
           {...(revealChildren ? { 'data-reveal-child': true } : {})}
         >
-          <ProductCard product={product} />
+          <ProductCard product={product} variant={cardVariant} />
         </div>
       ))}
     </div>

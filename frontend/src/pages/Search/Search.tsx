@@ -1,8 +1,14 @@
 import { useRef, type FormEvent } from 'react';
-import { Search as SearchIcon } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowUpLeft,
+  Search as SearchIcon,
+  Sparkles,
+} from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 
 import { CatalogResults } from '../../components/catalog/CatalogResults';
+import { trendingSearches } from './data';
 
 import styles from './Search.module.css';
 
@@ -40,7 +46,9 @@ export function Search() {
           </p>
 
           <form className={styles.searchForm} onSubmit={handleSubmit}>
-            <SearchIcon strokeWidth={1.5} aria-hidden="true" />
+            <span className={styles.searchIcon} aria-hidden="true">
+              <SearchIcon size={20} strokeWidth={1.65} />
+            </span>
             <input
               ref={inputRef}
               key={queryFromUrl}
@@ -50,8 +58,45 @@ export function Search() {
               placeholder="مثلاً پالتو پشمی، بلوز حریر، کیف چرمی..."
               aria-label="جستجوی محصولات"
             />
-            <button type="submit">جستجو</button>
+            <button type="submit" className={styles.searchButton}>
+              <span>جستجو</span>
+              <ArrowLeft size={16} strokeWidth={1.8} aria-hidden="true" />
+            </button>
           </form>
+
+          <section
+            className={styles.popularSearches}
+            aria-labelledby="popular-searches-title"
+          >
+            <h2 className={styles.popularHeading} id="popular-searches-title">
+              <span className={styles.popularHeadingIcon} aria-hidden="true">
+                <Sparkles size={14} strokeWidth={1.6} />
+              </span>
+              <span>جستجوهای محبوب</span>
+              <span className={styles.popularHeadingRule} aria-hidden="true" />
+            </h2>
+
+            <div className={styles.popularTerms}>
+              {trendingSearches.map((search, index) => (
+                <button
+                  key={search.id}
+                  type="button"
+                  className={styles.popularTerm}
+                  aria-label={`جستجو برای ${search.term}`}
+                  style={{ animationDelay: `${index * 55}ms` }}
+                  onClick={() => setSearchParams({ q: search.term })}
+                >
+                  <span>{search.term}</span>
+                  <ArrowUpLeft
+                    className={styles.popularTermArrow}
+                    size={14}
+                    strokeWidth={1.7}
+                    aria-hidden="true"
+                  />
+                </button>
+              ))}
+            </div>
+          </section>
         </div>
       </section>
 

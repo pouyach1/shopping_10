@@ -31,6 +31,7 @@ interface MobileFilterDrawerProps {
   ) => void;
   onClear: () => void;
   onClose: () => void;
+  activeFilterCount: number;
 }
 
 export function MobileFilterDrawer({
@@ -40,6 +41,7 @@ export function MobileFilterDrawer({
   onChange,
   onClear,
   onClose,
+  activeFilterCount,
 }: MobileFilterDrawerProps) {
   if (!open) return null;
 
@@ -52,26 +54,48 @@ export function MobileFilterDrawer({
       />
 
       <aside
+        id="mobile-filter-drawer"
         className={styles.drawer}
         role="dialog"
         aria-modal="true"
-        aria-label="فیلتر محصولات"
+        aria-labelledby="mobile-filters-title"
       >
         <div className={styles.top}>
-          <span>فیلتر محصولات</span>
+          <div className={styles.heading}>
+            <h2 id="mobile-filters-title">فیلتر محصولات</h2>
+            <span className={styles.activeCount}>
+              {activeFilterCount > 0
+                ? `${activeFilterCount} فیلتر فعال`
+                : 'انتخاب و محدود کردن نتایج'}
+            </span>
+          </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="بستن فیلتر"
-          >
-            <X size={20} strokeWidth={1.4} />
-          </button>
+          <div className={styles.topActions}>
+            {activeFilterCount > 0 && (
+              <button
+                type="button"
+                className={styles.clear}
+                onClick={onClear}
+              >
+                پاک کردن
+              </button>
+            )}
+
+            <button
+              type="button"
+              className={styles.close}
+              onClick={onClose}
+              aria-label="بستن فیلتر"
+            >
+              <X size={19} strokeWidth={1.6} />
+            </button>
+          </div>
         </div>
 
         <div className={styles.content}>
           <FilterSidebar
             filters={filters}
+            hideHeader
             options={options}
             onChange={onChange}
             onClear={onClear}

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
 
 import type { CategoryItem } from '../../../pages/Home/types';
 import { Reveal } from '../../ui/Reveal';
@@ -46,7 +47,14 @@ export function Categories({ title, description, categories }: CategoriesProps) 
                 <span className={styles.shade} aria-hidden="true" />
                 <span className={styles.meta}>
                   <span className={styles.name}>{category.name}</span>
-                  <span className={styles.cta}>مشاهده</span>
+                  <span className={styles.cta}>
+                    <span>Explore</span>
+                    <ArrowUpRight
+                      size={16}
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
+                  </span>
                 </span>
               </Link>
             </li>

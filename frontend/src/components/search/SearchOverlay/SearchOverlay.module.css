@@ -139,6 +139,14 @@
     0 22px 65px rgba(30, 25, 20, 0.075);
 }
 
+.searchForm:focus-within {
+  border-color: #b69a72;
+  box-shadow:
+    0 0 0 4px rgba(182, 154, 114, 0.13),
+    0 8px 24px rgba(30, 25, 20, 0.045),
+    0 22px 60px rgba(30, 25, 20, 0.085);
+  transform: translateY(-2px);
+}
 
 
 
@@ -157,11 +165,6 @@
 }
 
 .searchForm:focus-within .searchIcon {
-  color: #24211d;
-  transform: scale(1.04);
-}
-
-.searchForm:focus-within .searchIcon {
   color: #665641;
   transform: scale(1.05);
 }
@@ -177,7 +180,7 @@
 
   height: 58px;
 
-  padding: 0 6px;
+  padding: 0 10px;
 
   border: 0;
   outline: 0;
@@ -187,14 +190,19 @@
   color: #292622;
 
   font-family: 'Vazirmatn', sans-serif;
-  font-size: 0.9rem;
-  font-weight: 400;
+  font-size: 1rem;
+  font-weight: 450;
 
   direction: rtl;
+  caret-color: #9a8056;
+}
+
+.input:focus {
+  outline: 0;
 }
 
 .input::placeholder {
-  color: #aaa298;
+  color: #918a7f;
   opacity: 1;
 }
 
@@ -420,7 +428,7 @@
     height: 48px;
     padding: 0 3px;
 
-    font-size: 0.78rem;
+    font-size: 0.9rem;
   }
 
   .clearInput {
@@ -454,15 +462,4 @@
   .searchIcon {
     transition: none;
   }
-}
-
-
-.searchForm:focus,
-.searchForm:focus-visible,
-.searchForm:focus-within,
-.input:focus,
-.input:focus-visible {
-  outline: none !important;
-  border-color: rgba(174, 157, 134, 0.42) !important;
-  box-shadow: 0 2px 4px rgba(30, 25, 20, 0.025), 0 18px 55px rgba(30, 25, 20, 0.065) !important;
 }

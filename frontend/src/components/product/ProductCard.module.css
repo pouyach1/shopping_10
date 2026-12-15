@@ -233,3 +233,392 @@
     animation: none;
   }
 }
+
+.editorialCard {
+  padding: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(184, 155, 94, 0.18);
+  border-radius: 20px;
+  background: rgba(255, 254, 250, 0.78);
+  box-shadow: 0 7px 22px rgba(49, 42, 30, 0.055);
+  transition:
+    transform 360ms var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color 280ms ease,
+    box-shadow 360ms ease,
+    background-color 280ms ease;
+}
+
+.editorialCard .imageWrapper {
+  border-radius: 14px;
+  background: #eeeae2;
+  box-shadow: none;
+}
+
+.editorialCard .image {
+  object-fit: cover;
+  transition-duration: 760ms;
+}
+
+.editorialCard .badge {
+  top: 12px;
+  left: 12px;
+  min-height: 26px;
+  padding-inline: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 999px;
+  background: rgba(39, 36, 30, 0.88);
+  color: #fffaf0;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.editorialCard .wishlistButton {
+  top: 12px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.64);
+  border-radius: 50%;
+  background: rgba(250, 248, 243, 0.88);
+  color: #3c382f;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.editorialCard .wishlistButton:hover {
+  background: #fffdf8;
+  color: #9c7d43;
+}
+
+.editorialCard .info {
+  gap: 5px;
+  margin-top: 12px;
+  padding: 0 5px 5px;
+}
+
+.editorialCard .name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #302d27;
+}
+
+.editorialCard .priceGroup {
+  gap: 8px;
+}
+
+.editorialCard .price {
+  color: #7d6538;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.editorialCard .originalPrice {
+  color: #9a958b;
+  font-size: 11px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .editorialCard:hover {
+    transform: translateY(-5px);
+    border-color: rgba(184, 155, 94, 0.46);
+    background: #fffefa;
+    box-shadow: 0 18px 34px rgba(49, 42, 30, 0.13);
+  }
+
+  .editorialCard:hover .image {
+    transform: scale(1.055);
+  }
+
+  .editorialCard:hover .imageWrapper {
+    box-shadow: none;
+  }
+
+  .editorialCard:hover .name {
+    color: #92733b;
+  }
+}
+
+@media (max-width: 767px) {
+  .editorialCard {
+    padding: 6px;
+    border-radius: 16px;
+  }
+
+  .editorialCard .imageWrapper {
+    border-radius: 11px;
+  }
+
+  .editorialCard .badge {
+    top: 9px;
+    left: 9px;
+    min-height: 23px;
+    padding-inline: 8px;
+    font-size: 9px;
+  }
+
+  .editorialCard .wishlistButton {
+    top: 9px;
+    right: 9px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .editorialCard .info {
+    gap: 3px;
+    margin-top: 9px;
+    padding: 0 3px 4px;
+  }
+
+  .editorialCard .name {
+    font-size: 12px;
+  }
+
+  .editorialCard .price {
+    font-size: 11px;
+  }
+
+  .editorialCard .originalPrice {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 359px) {
+  .editorialCard {
+    padding: 5px;
+  }
+
+  .editorialCard .imageWrapper {
+    border-radius: 9px;
+  }
+
+  .editorialCard .badge {
+    top: 7px;
+    left: 7px;
+  }
+
+  .editorialCard .wishlistButton {
+    top: 7px;
+    right: 7px;
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editorialCard,
+  .editorialCard .imageWrapper {
+    transition: none;
+  }
+
+  .editorialCard:hover,
+  .editorialCard:hover .image {
+    transform: none;
+  }
+}
+
+.categoryCard {
+  position: relative;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: rgba(255, 254, 250, 0.68);
+  transition:
+    border-color 220ms ease,
+    background-color 220ms ease,
+    box-shadow 280ms ease,
+    transform 320ms var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.categoryCard .imageWrapper {
+  aspect-ratio: 4 / 5;
+  border: 1px solid rgba(123, 105, 75, 0.08);
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse at 50% 34%, rgba(255, 255, 255, 0.96), transparent 64%),
+    linear-gradient(145deg, #f4f1eb, #eee9e0);
+  box-shadow: 0 2px 6px rgba(48, 39, 25, 0.025);
+  transition:
+    border-color 220ms ease,
+    box-shadow 280ms ease;
+}
+
+.categoryCard .image {
+  padding: 5%;
+  object-fit: contain;
+  transition-duration: 520ms;
+}
+
+.categoryCard .badge {
+  top: 11px;
+  left: 11px;
+  min-height: 25px;
+  padding-inline: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  border-radius: 999px;
+  background: rgba(255, 254, 250, 0.93);
+  color: #625541;
+  box-shadow: 0 2px 8px rgba(48, 39, 25, 0.06);
+  font-size: 9px;
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.categoryBadge {
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.categoryCard .saleBadge {
+  border-color: #e8dcc5;
+  background: #f3ecdf;
+  color: #806442;
+}
+
+.categoryCard .newBadge {
+  border-color: #dce5d8;
+  background: #eef3eb;
+  color: #53684f;
+}
+
+.categoryCard .wishlistButton {
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-radius: 50%;
+  color: #685f51;
+  background: rgba(255, 254, 250, 0.92);
+  box-shadow: 0 2px 8px rgba(48, 39, 25, 0.06);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(8px);
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 220ms ease,
+    transform 240ms var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.categoryCard .wishlistButton:hover {
+  color: #927144;
+  background: #fffefa;
+  box-shadow: 0 4px 11px rgba(48, 39, 25, 0.11);
+  transform: scale(1.04);
+}
+
+.categoryCard .info {
+  gap: 4px;
+  min-height: 70px;
+  margin-top: 0;
+  padding: 10px 6px 5px;
+}
+
+.categoryCard .name {
+  color: #39352e;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.65;
+  transition: color 180ms ease;
+}
+
+.categoryCard .priceGroup {
+  gap: 7px;
+}
+
+.categoryCard .price {
+  color: #705b3d;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.categoryCard .originalPrice {
+  color: #a39b8e;
+  font-size: 10px;
+}
+
+.categoryCard .imageLink:focus-visible,
+.categoryCard .infoLink:focus-visible {
+  outline: 2px solid #a88b5d;
+  outline-offset: -3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .categoryCard:hover {
+    border-color: #e7dece;
+    background: #fffefa;
+    box-shadow: 0 9px 22px rgba(48, 39, 25, 0.075);
+    transform: translateY(-3px);
+  }
+
+  .categoryCard:hover .image {
+    transform: scale(1.04);
+  }
+
+  .categoryCard:hover .imageWrapper {
+    border-color: #ded2bd;
+    box-shadow: 0 8px 18px rgba(48, 39, 25, 0.07);
+  }
+
+  .categoryCard:hover .name {
+    color: #806442;
+  }
+}
+
+@media (max-width: 767px) {
+  .categoryCard {
+    padding: 5px;
+    border-radius: 12px;
+  }
+
+  .categoryCard .imageWrapper {
+    border-radius: 8px;
+  }
+
+  .categoryCard .badge {
+    top: 8px;
+    left: 8px;
+    min-height: 22px;
+    padding-inline: 8px;
+    font-size: 8px;
+  }
+
+  .categoryCard .wishlistButton {
+    top: 8px;
+    right: 8px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .categoryCard .info {
+    min-height: 66px;
+    gap: 3px;
+    padding: 8px 5px 4px;
+  }
+
+  .categoryCard .name {
+    font-size: 12px;
+  }
+
+  .categoryCard .price {
+    font-size: 11px;
+  }
+
+  .categoryCard .originalPrice {
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .categoryCard,
+  .categoryCard .imageWrapper,
+  .categoryCard .image,
+  .categoryCard .name {
+    transition: none;
+  }
+
+  .categoryCard:hover,
+  .categoryCard:hover .image {
+    transform: none;
+  }
+}

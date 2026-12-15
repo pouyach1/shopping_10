@@ -1,8 +1,13 @@
+import { useLayoutEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 
 import { Header } from '../Header';
 import { Footer } from '../Footer';
-import { footerColumns, navItems } from '../../../pages/Home/data';
+import {
+  footerColumns,
+  instagramProfileUrl,
+  navItems,
+} from '../../../pages/Home/data';
 
 import styles from './SiteLayout.module.css';
 
@@ -10,13 +15,22 @@ export function SiteLayout() {
   const location = useLocation();
   const isHome = location.pathname === '/';
 
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname, location.search]);
+
   return (
     <div className={styles.layout}>
       <a href="#main-content" className="skip-link">
         رد شدن به محتوای اصلی
       </a>
 
-      <Header navItems={navItems} logo="لوکسورا" logoLatin="LUXORA" />
+      <Header
+        navItems={navItems}
+        logo="لوکسورا"
+        logoLatin="LUXORA"
+        isHome={isHome}
+      />
 
       <main
         id="main-content"
@@ -40,6 +54,7 @@ export function SiteLayout() {
         brandName="لوکسورا"
         brandTagline="زیبایی بی‌زمان، برای لحظه‌های ماندگار."
         columns={footerColumns}
+        instagramHref={instagramProfileUrl}
       />
     </div>
   );

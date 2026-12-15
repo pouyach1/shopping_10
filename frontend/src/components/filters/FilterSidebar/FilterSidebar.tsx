@@ -1,10 +1,7 @@
-import type {
-  CategoryId,
-  } from '../../../pages/Home/types';
+import { SlidersHorizontal } from 'lucide-react';
 
-import type {
-  SearchFilters,
-} from '../../../pages/Search/types';
+import type { CategoryId } from '../../../pages/Home/types';
+import type { SearchFilters } from '../../../pages/Search/types';
 
 import { PriceRange } from '../PriceRange/PriceRange';
 
@@ -18,6 +15,7 @@ interface Option {
 
 interface FilterSidebarProps {
   filters: SearchFilters;
+  hideHeader?: boolean;
   options: {
     materials: Option[];
     brands: Option[];
@@ -42,6 +40,7 @@ const categories: {
 
 export function FilterSidebar({
   filters,
+  hideHeader = false,
   options,
   onChange,
   onClear,
@@ -75,7 +74,9 @@ export function FilterSidebar({
         return (
           <label
             key={item.id}
-            className={styles.option}
+            className={`${styles.option} ${
+              active ? styles.optionActive : ''
+            }`}
           >
             <input
               type="checkbox"
@@ -102,50 +103,104 @@ export function FilterSidebar({
     </div>
   );
 
+  const selectedCount = (
+    key: 'categories' | 'materials' | 'brands' | 'sizes',
+  ) => (filters[key] as string[]).length;
+  const activeOptionCount =
+    selectedCount('categories') +
+    selectedCount('materials') +
+    selectedCount('brands') +
+    selectedCount('sizes');
+
   return (
-    <aside className={styles.sidebar}>
-      <div className={styles.header}>
-        <h2>فیلترها</h2>
+    <aside
+      className={`${styles.sidebar} ${
+        hideHeader ? styles.hideHeader : ''
+      }`}
+    >
+      {!hideHeader && (
+        <div className={styles.header}>
+          <div className={styles.headerTitle}>
+            <span className={styles.headerIcon} aria-hidden="true">
+              <SlidersHorizontal size={15} strokeWidth={1.7} />
+            </span>
+            <h2>فیلترها</h2>
+            {activeOptionCount > 0 && (
+              <span className={styles.totalCount}>
+                {activeOptionCount}
+              </span>
+            )}
+          </div>
 
-        <button
-          type="button"
-          onClick={onClear}
-          className={styles.clear}
-        >
-          پاک کردن
-        </button>
-      </div>
+          <button
+            type="button"
+            onClick={onClear}
+            className={styles.clear}
+          >
+            پاک کردن
+          </button>
+        </div>
+      )}
 
-      <section className={styles.section}>
-        <h3>دسته‌بندی</h3>
+      <details className={styles.section} open>
+        <summary className={styles.sectionHeading}>
+          <span>دسته‌بندی</span>
+          {selectedCount('categories') > 0 && (
+            <span className={styles.sectionCount}>
+              {selectedCount('categories')}
+            </span>
+          )}
+        </summary>
         {renderOptions('categories', categories)}
-      </section>
+      </details>
 
-      <section className={styles.section}>
-        <h3>جنس</h3>
+      <details className={styles.section}>
+        <summary className={styles.sectionHeading}>
+          <span>جنس</span>
+          {selectedCount('materials') > 0 && (
+            <span className={styles.sectionCount}>
+              {selectedCount('materials')}
+            </span>
+          )}
+        </summary>
         {renderOptions('materials', options.materials)}
-      </section>
+      </details>
 
-      <section className={styles.section}>
-        <h3>برند</h3>
+      <details className={styles.section}>
+        <summary className={styles.sectionHeading}>
+          <span>برند</span>
+          {selectedCount('brands') > 0 && (
+            <span className={styles.sectionCount}>
+              {selectedCount('brands')}
+            </span>
+          )}
+        </summary>
         {renderOptions('brands', options.brands)}
-      </section>
+      </details>
 
-      <section className={styles.section}>
-        <h3>سایز</h3>
+      <details className={styles.section}>
+        <summary className={styles.sectionHeading}>
+          <span>سایز</span>
+          {selectedCount('sizes') > 0 && (
+            <span className={styles.sectionCount}>
+              {selectedCount('sizes')}
+            </span>
+          )}
+        </summary>
         {renderOptions('sizes', options.sizes)}
-      </section>
+      </details>
 
-      <section className={styles.section}>
-        <h3>محدوده قیمت</h3>
-
+      <details className={`${styles.section} ${styles.priceSection}`} open>
+        <summary className={styles.sectionHeading}>
+          <span>محدوده قیمت</span>
+        </summary>
         <PriceRange
           value={filters.priceRange}
           onChange={(priceRange) =>
             onChange({ priceRange })
           }
         />
-      </section>
+      </details>
     </aside>
   );
 }

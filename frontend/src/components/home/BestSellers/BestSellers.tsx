@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 
 import { ProductGrid } from '../../product/ProductGrid';
 import { Reveal } from '../../ui/Reveal';
@@ -27,13 +28,20 @@ export function BestSellers({ title, description, products }: BestSellersProps) 
               ) : null}
             </div>
             <Link to="/shop" className={styles.viewAll}>
-              مشاهده همه
+              <span>مشاهده همه</span>
+              <ArrowLeft size={16} strokeWidth={1.6} aria-hidden="true" />
             </Link>
           </div>
         </Reveal>
 
         <Reveal variant="moderate" stagger>
-          <ProductGrid products={products} columns={3} gap="lg" revealChildren />
+          <ProductGrid
+            products={products}
+            columns={3}
+            gap="lg"
+            cardVariant="editorial"
+            revealChildren
+          />
         </Reveal>
       </div>
     </section>

@@ -1,4 +1,10 @@
-import type { NavItem, FeatureItem, CategoryItem, FooterColumn } from './types';
+import type {
+  NavItem,
+  FeatureItem,
+  CategoryItem,
+  FooterColumn,
+  SocialImage,
+} from './types';
 import type { Product } from '../../types/product';
 import { siteImages } from '../../config/images';
 import { homeContent } from '../../config/content';
@@ -48,37 +54,37 @@ export const featureItems: FeatureItem[] = [
 export const categories: CategoryItem[] = [
   {
     id: 'women',
-    name: 'زنانه',
+    name: 'Women',
     imageSrc: siteImages.categories.women,
-    imageAlt: 'پوشاک زنانه لوکسورا',
+    imageAlt: "Women's clothing at LUXORA",
     href: '/category/women',
   },
   {
     id: 'men',
-    name: 'مردانه',
+    name: 'Men',
     imageSrc: siteImages.categories.men,
-    imageAlt: 'پوشاک مردانه لوکسورا',
+    imageAlt: "Men's clothing at LUXORA",
     href: '/category/men',
   },
   {
     id: 'bags',
-    name: 'کیف',
+    name: 'Bags',
     imageSrc: siteImages.categories.bags,
-    imageAlt: 'کیف‌های لوکسورا',
+    imageAlt: 'LUXORA bags',
     href: '/category/bags',
   },
   {
     id: 'shoes',
-    name: 'کفش',
+    name: 'Shoes',
     imageSrc: siteImages.categories.shoes,
-    imageAlt: 'کفش‌های لوکسورا',
+    imageAlt: 'LUXORA shoes',
     href: '/category/shoes',
   },
   {
     id: 'accessories',
-    name: 'اکسسوری',
+    name: 'Accessories',
     imageSrc: siteImages.categories.accessories,
-    imageAlt: 'اکسسوری‌های لوکسورا',
+    imageAlt: 'LUXORA accessories',
     href: '/category/accessories',
   },
 ];
@@ -184,13 +190,61 @@ export const footerColumns: FooterColumn[] = [
   },
 ];
 
+export const instagramProfileUrl = 'https://instagram.com/luxora';
+export const instagramHandle = '@luxora';
+
+export const instagramPosts: SocialImage[] = [
+  {
+    id: 'golden-details',
+    imageSrc: siteImages.banners.promo,
+    imageAlt: 'Editorial portrait with statement gold jewelry',
+    caption: 'جزئیاتی که استایل را ماندگار می‌کنند',
+    href: instagramProfileUrl,
+  },
+  {
+    id: 'quiet-tailoring',
+    imageSrc: siteImages.hero.main,
+    imageAlt: 'LUXORA editorial look in neutral tailoring',
+    caption: 'سادگی، با امضای لوکسورا',
+    href: instagramProfileUrl,
+  },
+  {
+    id: 'silk-and-gold',
+    imageSrc: siteImages.products.silkBlouse,
+    imageAlt: 'Ivory outfit with refined gold accessories',
+    caption: 'ترکیب لطافت و ظرافت',
+    href: instagramProfileUrl,
+  },
+  {
+    id: 'everyday-icon',
+    imageSrc: siteImages.products.woolCoat,
+    imageAlt: 'Classic handbag styled for a city look',
+    caption: 'یک انتخاب برای هر روز',
+    href: instagramProfileUrl,
+  },
+  {
+    id: 'evening-jewels',
+    imageSrc: siteImages.categories.accessories,
+    imageAlt: 'Statement jewelry from the LUXORA accessories edit',
+    caption: 'درخشش در جزئیات است',
+    href: instagramProfileUrl,
+  },
+  {
+    id: 'the-bag-edit',
+    imageSrc: siteImages.categories.bags,
+    imageAlt: 'A refined bag from the LUXORA collection',
+    caption: 'همراه لحظه‌های خاص',
+    href: instagramProfileUrl,
+  },
+];
+
 export const heroContent = {
   eyebrow: homeContent.hero.eyebrow,
   title: homeContent.hero.title,
   description: homeContent.hero.description,
   primaryCta: homeContent.hero.primaryCta,
   imageSrc: siteImages.hero.main,
-  imageAlt: 'مدل فشن لوکسورا — پوشاک و اکسسوری',
+  imageAlt: 'LUXORA seasonal campaign, a model in a tailored neutral look',
 };
 
 export const promoBannerContent = {
@@ -199,5 +253,5 @@ export const promoBannerContent = {
   ctaLabel: homeContent.promo.ctaLabel,
   ctaHref: homeContent.promo.ctaHref,
   imageSrc: siteImages.banners.promo,
-  imageAlt: 'اکسسوری و استایل فصل لوکسورا',
+  imageAlt: 'LUXORA model wearing gold accessories',
 };

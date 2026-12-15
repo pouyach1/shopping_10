@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 
 import styles from './Hero.module.css';
 
@@ -16,10 +17,6 @@ interface HeroProps {
   imageAlt: string;
 }
 
-/**
- * Conversion-first Hero: Persian headline, clear CTA, restrained visual.
- * Decorative-only overlays and fake carousel controls are intentionally gone.
- */
 export function Hero({
   eyebrow,
   title,
@@ -46,18 +43,26 @@ export function Hero({
 
       <div className={styles.content}>
         {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
-
         <h1 id="home-hero-title" className={styles.title}>
-          {title}
+          {title.split('\n').map((line, index) => (
+            <span
+              key={`${index}-${line}`}
+              className={`${styles.titleLine} ${
+                index > 0 ? styles.titleLineAccent : ''
+              }`}
+            >
+              {line}
+            </span>
+          ))}
         </h1>
-
         {description ? (
           <p className={styles.description}>{description}</p>
         ) : null}
 
         <div className={styles.actions}>
           <Link to={primaryCta.href} className={styles.primaryCta}>
-            {primaryCta.label}
+            <span>{primaryCta.label}</span>
+            <ArrowRight size={17} strokeWidth={1.6} aria-hidden="true" />
           </Link>
         </div>
       </div>

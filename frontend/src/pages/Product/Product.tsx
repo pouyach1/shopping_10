@@ -1,4 +1,11 @@
-import { useCallback, useMemo, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent,
+} from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -17,7 +24,7 @@ import {
   bestSellerProducts,
   customerFavoriteProducts,
 } from '../Home/data';
-import type { Product } from '../../types/product';
+import type { Product, ProductCategory } from '../../types/product';
 import type { CartItem } from '../../types/cart';
 import { ProductRecommendations } from '../../components/product/ProductRecommendations';
 import { SizeGuideDialog } from '../../components/product/SizeGuideDialog/SizeGuideDialog';
@@ -58,6 +65,16 @@ type ProductContent = {
 };
 
 type ProductDetails = Product & ProductContent;
+
+type ProductEditorialCampaign = {
+  id: string;
+  imageSrc: string;
+  imageAlt: string;
+  eyebrow: string;
+  title: string;
+  description: string;
+  excludedCategories?: ProductCategory[];
+};
 
 const productContent: Record<string, ProductContent> = {
   'silk-blend-blouse': {
@@ -160,6 +177,57 @@ const defaultContent: ProductContent = {
   ],
 };
 
+const leadEditorialCampaign: ProductEditorialCampaign = {
+  id: 'the-luxora-edit',
+  imageSrc: siteImages.banners.promo,
+  imageAlt: 'استایل مشکی با جزئیات ظریف طلایی از مجموعه لوکسورا',
+  eyebrow: 'THE LUXORA EDIT',
+  title: 'جزئیات، تفاوت را می‌سازند',
+  description:
+    'از انتخاب فرم تا پرداخت نهایی، ظرافت در جزئیات است که یک انتخاب را به امضای شخصی شما تبدیل می‌کند.',
+};
+
+const productEditorialCampaigns: ProductEditorialCampaign[] = [
+  leadEditorialCampaign,
+  {
+    id: 'every-step',
+    imageSrc: siteImages.banners.shoeEditorial,
+    imageAlt: 'کفش پاشنه‌بلند مشکی با طراحی لوکس و مینیمال',
+    eyebrow: 'A SIGNATURE IN EVERY STEP',
+    title: 'هر قدم، امضای استایل تو',
+    description:
+      'انتخابی جسورانه برای استایلی که بی‌اغراق دیده می‌شود و در خاطر می‌ماند.',
+    excludedCategories: ['shoes'],
+  },
+  {
+    id: 'quiet-luxury',
+    imageSrc: siteImages.hero.main,
+    imageAlt: 'استایل مینیمال لوکسورا با رنگ‌های آرام و فرم‌های دقیق',
+    eyebrow: 'QUIET LUXURY',
+    title: 'سادگی‌ای که در ذهن می‌ماند',
+    description:
+      'فرم‌های دقیق و رنگ‌های آرام، انتخاب‌هایی ماندگار برای ساختن استایلی با زبان خودتان.',
+  },
+];
+
+function getProductEditorial(product: ProductDetails) {
+  const productText = `${product.href} ${product.name} ${product.imageAlt}`;
+  const category =
+    product.category ??
+    (/\b(?:shoe|shoes|footwear|heels?)\b|کفش/i.test(productText)
+      ? 'shoes'
+      : undefined);
+  const campaigns = productEditorialCampaigns.filter(
+    (campaign) =>
+      !category || !campaign.excludedCategories?.includes(category),
+  );
+
+  return (
+    campaigns[Math.floor(Math.random() * campaigns.length)] ??
+    leadEditorialCampaign
+  );
+}
+
 const getDiscountPercent = (product: Product) => {
   if (!product.originalPrice || product.originalPrice <= product.price) {
     return 0;
@@ -214,7 +282,7 @@ export function Product({ slug }: ProductPageProps) {
     return <ProductNotFound />;
   }
 
-  return <ProductView product={product} />;
+  return <ProductView key={product.id} product={product} />;
 }
 
 function ProductView({ product }: { product: ProductDetails }) {
@@ -223,15 +291,23 @@ function ProductView({ product }: { product: ProductDetails }) {
   const wishlisted = isInWishlist(product.id);
 
   const [selectedImage, setSelectedImage] = useState(0);
+  const [slideDirection, setSlideDirection] = useState<
+    'initial' | 'next' | 'previous'
+  >('initial');
   const [selectedColor, setSelectedColor] = useState(product.colors[0]);
   const [selectedSize, setSelectedSize] = useState(
     product.sizes[1] ?? product.sizes[0] ?? '',
   );
   const [quantity, setQuantity] = useState(1);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState('details');
+  const [editorialCampaign] = useState(() => getProductEditorial(product));
+  const [activeInfoIndex, setActiveInfoIndex] = useState(0);
+  const [infoDragOffset, setInfoDragOffset] = useState(0);
+  const [isInfoDragging, setIsInfoDragging] = useState(false);
   const [cartToastOpen, setCartToastOpen] = useState(false);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+  const swipeStartX = useRef<number | null>(null);
+  const infoPointerStart = useRef<{ x: number; y: number } | null>(null);
 
   const closeCartToast = useCallback(() => {
     setCartToastOpen(false);
@@ -256,6 +332,36 @@ function ProductView({ product }: { product: ProductDetails }) {
   const sizeGuide = useMemo(
     () => resolveSizeGuide(product.sizes),
     [product.sizes],
+  );
+
+  const detailCards = useMemo(
+    () => [
+      {
+        id: 'details',
+        title: 'جزئیات طراحی',
+        kicker: 'DESIGN NOTES',
+        items: product.details,
+      },
+      {
+        id: 'materials',
+        title: 'جنس و ساختار',
+        kicker: 'MATERIALS',
+        items: product.materials,
+      },
+      {
+        id: 'sizeFit',
+        title: 'راهنمای سایز و فیت',
+        kicker: 'SIZE & FIT',
+        items: product.sizeFit,
+      },
+      {
+        id: 'shipping',
+        title: 'ارسال و بازگشت',
+        kicker: 'DELIVERY',
+        items: product.shipping,
+      },
+    ],
+    [product.details, product.materials, product.shipping, product.sizeFit],
   );
 
   const hasMultipleImages = gallery.length > 1;
@@ -305,26 +411,108 @@ function ProductView({ product }: { product: ProductDetails }) {
 
   const discount = getDiscountPercent(product);
 
-  const activeTabItems = {
-    details: product.details,
-    materials: product.materials,
-    sizeFit: product.sizeFit,
-    shipping: product.shipping,
-  }[activeTab as 'details' | 'materials' | 'sizeFit' | 'shipping'];
+  const moveInfoCard = useCallback(
+    (direction: -1 | 1) => {
+      setActiveInfoIndex((current) =>
+        (current + direction + detailCards.length) % detailCards.length,
+      );
+    },
+    [detailCards.length],
+  );
 
-  const previousImage = () => {
+  const handleInfoPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (
+      event.pointerType === 'mouse' &&
+      event.button !== 0
+    ) {
+      return;
+    }
+
+    infoPointerStart.current = { x: event.clientX, y: event.clientY };
+    setInfoDragOffset(0);
+    setIsInfoDragging(true);
+  };
+
+  const handleInfoPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const pointerStart = infoPointerStart.current;
+    if (!pointerStart) return;
+
+    const deltaX = event.clientX - pointerStart.x;
+    const deltaY = event.clientY - pointerStart.y;
+    setInfoDragOffset(deltaX);
+
+    if (
+      event.pointerType === 'mouse' &&
+      Math.abs(deltaX) > 8 &&
+      Math.abs(deltaX) > Math.abs(deltaY) &&
+      !event.currentTarget.hasPointerCapture(event.pointerId)
+    ) {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+  };
+
+  const handleInfoPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    const pointerStart = infoPointerStart.current;
+    infoPointerStart.current = null;
+    setIsInfoDragging(false);
+
+    if (!pointerStart) {
+      setInfoDragOffset(0);
+      return;
+    }
+
+    const deltaX = event.clientX - pointerStart.x;
+    const deltaY = event.clientY - pointerStart.y;
+    setInfoDragOffset(0);
+
+    if (Math.abs(deltaX) < 48 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+    moveInfoCard(deltaX < 0 ? 1 : -1);
+  };
+
+  const previousImage = useCallback(() => {
     if (!hasMultipleImages) return;
+    setSlideDirection('previous');
     setSelectedImage((current) =>
       current === 0 ? gallery.length - 1 : current - 1,
     );
-  };
+  }, [gallery.length, hasMultipleImages]);
 
-  const nextImage = () => {
+  const nextImage = useCallback(() => {
     if (!hasMultipleImages) return;
+    setSlideDirection('next');
     setSelectedImage((current) =>
       current === gallery.length - 1 ? 0 : current + 1,
     );
-  };
+  }, [gallery.length, hasMultipleImages]);
+
+  const selectImage = useCallback((index: number) => {
+    if (index === selectedImage) return;
+    setSlideDirection(index > selectedImage ? 'next' : 'previous');
+    setSelectedImage(index);
+  }, [selectedImage]);
+
+  useEffect(() => {
+    if (!isZoomOpen) return undefined;
+
+    const handleZoomKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsZoomOpen(false);
+        return;
+      }
+
+      if (!hasMultipleImages) return;
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        previousImage();
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        nextImage();
+      }
+    };
+
+    window.addEventListener('keydown', handleZoomKeyDown);
+    return () => window.removeEventListener('keydown', handleZoomKeyDown);
+  }, [hasMultipleImages, isZoomOpen, nextImage, previousImage]);
 
   return (
     <div className={styles.page} dir="rtl">
@@ -344,17 +532,16 @@ function ProductView({ product }: { product: ProductDetails }) {
             }`}
           >
             {hasMultipleImages ? (
-              <div className={styles.thumbnailColumn} role="tablist" aria-label="تصاویر محصول">
+              <div className={styles.thumbnailColumn} role="group" aria-label="انتخاب تصویر محصول">
                 {gallery.map((image, index) => (
                   <button
                     key={image.id}
                     type="button"
-                    role="tab"
-                    aria-selected={selectedImage === index}
+                    aria-pressed={selectedImage === index}
                     className={`${styles.thumbnail} ${
                       selectedImage === index ? styles.thumbnailActive : ''
                     }`}
-                    onClick={() => setSelectedImage(index)}
+                    onClick={() => selectImage(index)}
                     aria-label={`نمایش تصویر ${index + 1} از ${gallery.length} برای ${product.name}`}
                   >
                     <img src={image.url} alt="" />
@@ -363,12 +550,60 @@ function ProductView({ product }: { product: ProductDetails }) {
               </div>
             ) : null}
 
-            <div className={styles.mainImageWrapper}>
+            <div
+              className={styles.mainImageWrapper}
+              role="group"
+              tabIndex={hasMultipleImages ? 0 : undefined}
+              aria-label={hasMultipleImages
+                ? `گالری تصاویر ${product.name}؛ برای جابه‌جایی از کلیدهای جهت‌دار استفاده کنید`
+                : `تصویر محصول ${product.name}`}
+              onClick={(event) => {
+                if (
+                  event.target instanceof HTMLImageElement &&
+                  event.target.classList.contains(styles.mainImage)
+                ) {
+                  setIsZoomOpen(true);
+                }
+              }}
+              onPointerDown={(event) => {
+                swipeStartX.current = event.clientX;
+              }}
+              onPointerUp={(event) => {
+                const startX = swipeStartX.current;
+                swipeStartX.current = null;
+                if (startX === null || !hasMultipleImages) return;
+
+                const swipeDistance = event.clientX - startX;
+                if (swipeDistance > 48) previousImage();
+                if (swipeDistance < -48) nextImage();
+              }}
+              onPointerCancel={() => {
+                swipeStartX.current = null;
+              }}
+              onKeyDown={(event) => {
+                if (!hasMultipleImages) return;
+                if (event.key === 'ArrowRight') {
+                  event.preventDefault();
+                  previousImage();
+                } else if (event.key === 'ArrowLeft') {
+                  event.preventDefault();
+                  nextImage();
+                }
+              }}
+            >
               {activeImage ? (
                 <img
+                  key={activeImage.id}
                   src={activeImage.url}
                   alt={activeImage.alt || product.imageAlt}
-                  className={styles.mainImage}
+                  className={`${styles.mainImage} ${
+                    slideDirection === 'initial'
+                      ? styles.mainImageInitial
+                      : slideDirection === 'next'
+                      ? styles.mainImageSlideNext
+                      : styles.mainImageSlidePrevious
+                  }`}
+                  draggable={false}
                 />
               ) : null}
 
@@ -387,23 +622,30 @@ function ProductView({ product }: { product: ProductDetails }) {
               </button>
 
               {hasMultipleImages ? (
-                <div className={styles.galleryNavigation}>
-                  <button
-                    type="button"
-                    onClick={previousImage}
-                    aria-label="تصویر قبلی"
-                  >
-                    <ChevronRight size={18} />
-                  </button>
+                <>
+                  <span className={styles.imageCounter} aria-live="polite">
+                    {String(selectedImage + 1).padStart(2, '0')}
+                    <span aria-hidden="true"> / </span>
+                    {String(gallery.length).padStart(2, '0')}
+                  </span>
+                  <div className={styles.galleryNavigation}>
+                    <button
+                      type="button"
+                      onClick={previousImage}
+                      aria-label="تصویر قبلی"
+                    >
+                      <ChevronRight size={18} />
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={nextImage}
-                    aria-label="تصویر بعدی"
-                  >
-                    <ChevronLeft size={18} />
-                  </button>
-                </div>
+                    <button
+                      type="button"
+                      onClick={nextImage}
+                      aria-label="تصویر بعدی"
+                    >
+                      <ChevronLeft size={18} />
+                    </button>
+                  </div>
+                </>
               ) : null}
             </div>
           </div>
@@ -558,8 +800,12 @@ function ProductView({ product }: { product: ProductDetails }) {
                 className={styles.addToCart}
                 onClick={handleAddToCart}
               >
-                <ShoppingBag size={18} strokeWidth={1.7} />
-                افزودن به سبد خرید
+                <ShoppingBag
+                  className={styles.addToCartIcon}
+                  size={18}
+                  strokeWidth={1.7}
+                />
+                <span className={styles.addToCartLabel}>افزودن به سبد خرید</span>
               </button>
             </section>
 
@@ -592,47 +838,230 @@ function ProductView({ product }: { product: ProductDetails }) {
         </section>
 
         <section className={styles.detailsSection}>
-          <div className={styles.tabs}>
-            {[
-              ['details', 'جزئیات'],
-              ['materials', 'جنس و مواد'],
-              ['sizeFit', 'سایز و فیت'],
-              ['shipping', 'ارسال و بازگشت'],
-            ].map(([id, label]) => (
+          <header className={styles.infoCarouselHeader}>
+            <div>
+              <span className={styles.infoEyebrow}>LUXORA / PRODUCT FILE</span>
+              <h2 className={styles.infoSectionTitle}>مشخصات محصول</h2>
+            </div>
+
+            <div className={styles.infoCarouselControls} dir="ltr">
               <button
-                key={id}
                 type="button"
-                className={`${styles.tab} ${
-                  activeTab === id ? styles.tabActive : ''
-                }`}
-                onClick={() => setActiveTab(id)}
+                className={styles.infoNavButton}
+                onClick={() => moveInfoCard(-1)}
+                aria-label="مشخصات قبلی"
               >
-                {label}
+                <ChevronRight size={19} aria-hidden="true" />
               </button>
-            ))}
+              <span className={styles.infoCounter} aria-live="polite">
+                <strong>
+                  {String(activeInfoIndex + 1).padStart(2, '0')}
+                </strong>
+                <span> / {String(detailCards.length).padStart(2, '0')}</span>
+              </span>
+              <button
+                type="button"
+                className={styles.infoNavButton}
+                onClick={() => moveInfoCard(1)}
+                aria-label="مشخصات بعدی"
+              >
+                <ChevronLeft size={19} aria-hidden="true" />
+              </button>
+            </div>
+          </header>
+
+          <div
+            className={`${styles.infoStage} ${
+              isInfoDragging ? styles.infoStageDragging : ''
+            }`}
+            dir="ltr"
+            role="region"
+            aria-roledescription="کاروسل"
+            aria-label="کارت‌های مشخصات محصول"
+            tabIndex={0}
+            onPointerDown={handleInfoPointerDown}
+            onPointerMove={handleInfoPointerMove}
+            onPointerUp={handleInfoPointerUp}
+            onPointerCancel={() => {
+              infoPointerStart.current = null;
+              setInfoDragOffset(0);
+              setIsInfoDragging(false);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowRight') {
+                event.preventDefault();
+                moveInfoCard(-1);
+              } else if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                moveInfoCard(1);
+              }
+            }}
+          >
+            {detailCards.map((card, index) => {
+              const relativeIndex =
+                (index - activeInfoIndex + detailCards.length) %
+                detailCards.length;
+              const offset =
+                relativeIndex > detailCards.length / 2
+                  ? relativeIndex - detailCards.length
+                  : relativeIndex;
+              const distance = Math.abs(offset);
+              const isOnStage = distance <= 2;
+              const entryCount =
+                card.id === 'sizeFit' && sizeGuide
+                  ? sizeGuide.rows.length
+                  : card.items.length;
+
+              return (
+                <article
+                  key={card.id}
+                  className={styles.infoCard}
+                  data-active-card={offset === 0 ? 'true' : undefined}
+                  data-card-index={String(index + 1).padStart(2, '0')}
+                  role="group"
+                  aria-roledescription="اسلاید"
+                  aria-label={`${card.title} — ${index + 1} از ${detailCards.length}`}
+                  aria-hidden={!isOnStage}
+                  dir="rtl"
+                  style={{
+                    zIndex: 10 - distance,
+                    opacity: isOnStage ? 1 : 0,
+                    pointerEvents: isOnStage ? 'auto' : 'none',
+                    transform: `translate(-50%, -50%) translateX(calc(${offset * 84}% + ${infoDragOffset}px)) translateZ(${-distance * 90}px) rotateY(${offset * -7}deg) scale(${1 - distance * 0.12})`,
+                    transitionDelay: `${Math.min(distance, 2) * 45}ms`,
+                  }}
+                >
+                  <header className={styles.infoCardHeader}>
+                    <span className={styles.infoCardKicker}>
+                      {card.kicker}
+                    </span>
+                    <span className={styles.infoCardIndex}>
+                      {String(index + 1).padStart(2, '0')}
+                      <span> / {String(detailCards.length).padStart(2, '0')}</span>
+                    </span>
+                    <h3 className={styles.infoCardTitle}>{card.title}</h3>
+                  </header>
+
+                  <div className={styles.infoCardBody}>
+                    {card.id === 'sizeFit' && sizeGuide ? (
+                      <>
+                        <table className={styles.cardSizeTable}>
+                          <thead>
+                            <tr>
+                              <th scope="col">سایز</th>
+                              <th scope="col">راهنمای انتخاب</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {sizeGuide.rows.map((row) => (
+                              <tr
+                                key={row.size}
+                                className={
+                                  selectedSize === row.size
+                                    ? styles.cardCurrentSize
+                                    : ''
+                                }
+                              >
+                                <th scope="row">
+                                  <span>{row.size}</span>
+                                  {selectedSize === row.size ? (
+                                    <small>انتخاب شما</small>
+                                  ) : null}
+                                </th>
+                                <td>{row.note}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                        <div className={styles.cardFitNotes}>
+                          <span>FIT NOTES</span>
+                          <ul>
+                            {product.sizeFit.map((note) => (
+                              <li key={note}>{note}</li>
+                            ))}
+                          </ul>
+                        </div>
+                        <p className={styles.cardDisclaimer}>
+                          {sizeGuide.intro}
+                        </p>
+                      </>
+                    ) : (
+                      <ol className={styles.cardSpecList}>
+                        {card.items.map((item, itemIndex) => (
+                          <li key={`${itemIndex}-${item}`}>
+                            <span>
+                              {String(itemIndex + 1).padStart(2, '0')}
+                            </span>
+                            <p>{item}</p>
+                          </li>
+                        ))}
+                      </ol>
+                    )}
+                  </div>
+
+                  <footer className={styles.infoCardFooter}>
+                    <span>LUXORA / PRODUCT NOTES</span>
+                    <span>{String(entryCount).padStart(2, '0')} ITEMS</span>
+                  </footer>
+                </article>
+              );
+            })}
           </div>
 
-          <div className={styles.tabContent}>
-            <ul>
-              {activeTabItems.map((item) => (
-                <li key={item}>
-                  <span />
-                  {item}
-                </li>
+          <div className={styles.infoCarouselFooter}>
+            <div
+              className={styles.infoPagination}
+              role="group"
+              aria-label="انتخاب مشخصات"
+            >
+              {detailCards.map((card, index) => (
+                <button
+                  key={card.id}
+                  type="button"
+                  className={styles.infoDot}
+                  aria-label={`نمایش ${card.title}`}
+                  aria-pressed={activeInfoIndex === index}
+                  onClick={() => setActiveInfoIndex(index)}
+                >
+                  <span>{String(index + 1).padStart(2, '0')}</span>
+                </button>
               ))}
-            </ul>
+            </div>
+            <span className={styles.infoSwipeHint}>
+              DRAG TO EXPLORE
+              <span>برای دیدن کارت بعدی بکشید</span>
+            </span>
           </div>
         </section>
 
-        <section className={styles.editorialImage}>
-          <img
-            src={siteImages.banners.promo}
-            alt="LUXORA editorial"
-            loading="lazy"
-          />
-          <div>
-            <span>LUXORA EDITORIAL</span>
-            <h2>جزئیات، تفاوت را می‌سازند.</h2>
+        <section
+          className={styles.editorialImage}
+          aria-label="داستان لوکسورا"
+        >
+          <div className={styles.editorialImageFrame}>
+            <img
+              src={editorialCampaign.imageSrc}
+              alt={editorialCampaign.imageAlt}
+              loading="lazy"
+            />
+            <span className={styles.editorialImageLabel}>
+              LUXORA / CAMPAIGN
+            </span>
+          </div>
+          <div className={styles.editorialContent}>
+            <span className={styles.editorialEyebrow}>
+              {editorialCampaign.eyebrow}
+            </span>
+            <span className={styles.editorialRule} aria-hidden="true" />
+            <h2>{editorialCampaign.title}</h2>
+            <p>{editorialCampaign.description}</p>
+            <a className={styles.editorialCta} href="/shop">
+              <span>کشف مجموعه</span>
+              <ChevronLeft size={17} aria-hidden="true" />
+            </a>
+            <span className={styles.editorialSignature}>
+              LUXORA / EDITORIAL
+            </span>
           </div>
         </section>
 
@@ -650,8 +1079,8 @@ function ProductView({ product }: { product: ProductDetails }) {
         </div>
 
         <button type="button" onClick={handleAddToCart}>
-          <ShoppingBag size={18} />
-          افزودن به سبد
+          <ShoppingBag className={styles.addToCartIcon} size={18} />
+          <span className={styles.addToCartLabel}>افزودن به سبد</span>
         </button>
       </div>
 
@@ -672,7 +1101,38 @@ function ProductView({ product }: { product: ProductDetails }) {
             <X size={24} />
           </button>
 
+          {hasMultipleImages ? (
+            <div className={styles.lightboxNavigation}>
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  previousImage();
+                }}
+                aria-label="تصویر قبلی"
+              >
+                <ChevronRight size={22} />
+              </button>
+              <span>
+                {String(selectedImage + 1).padStart(2, '0')}
+                <span aria-hidden="true"> / </span>
+                {String(gallery.length).padStart(2, '0')}
+              </span>
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  nextImage();
+                }}
+                aria-label="تصویر بعدی"
+              >
+                <ChevronLeft size={22} />
+              </button>
+            </div>
+          ) : null}
+
           <img
+            key={activeImage?.id}
             src={activeImage?.url}
             alt={activeImage?.alt || product.imageAlt}
             onClick={(event) => event.stopPropagation()}

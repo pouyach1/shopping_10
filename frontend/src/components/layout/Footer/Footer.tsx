@@ -1,224 +1,198 @@
-import { useId, useState, type FormEvent } from 'react';
-import { SocialIcon } from '../../ui/SocialIcon';
+import { ArrowUpRight } from 'lucide-react';
 import type { FooterColumn } from '../../../pages/Home/types';
-import {
-  submitNewsletterEmail,
-  validateNewsletterEmail,
-} from '../../../services/newsletter';
 import styles from './Footer.module.css';
 
 interface FooterProps {
   brandName: string;
-  brandTagline?: string;
+  brandTagline: string;
   columns: FooterColumn[];
+  instagramHref: string;
 }
 
-type NewsletterStatus = 'idle' | 'submitting' | 'success' | 'error';
+const navigationLinks = [
+  { label: 'فروشگاه', href: '/shop' },
+  { label: 'درباره ما', href: '/about' },
+  { label: 'تماس', href: '/contact' },
+];
 
 const socialLinks = [
-  {
-    name: 'instagram' as const,
-    label: 'اینستاگرام',
-    href: 'https://instagram.com',
-  },
-  {
-    name: 'facebook' as const,
-    label: 'فیس‌بوک',
-    href: 'https://facebook.com',
-  },
-  {
-    name: 'twitter' as const,
-    label: 'توییتر',
-    href: 'https://twitter.com',
-  },
-  {
-    name: 'youtube' as const,
-    label: 'یوتیوب',
-    href: 'https://youtube.com',
-  },
+  { id: 'instagram', label: 'Instagram', href: 'https://instagram.com/luxora' },
+  { id: 'telegram', label: 'Telegram', href: 'https://t.me/luxora' },
 ];
+
+const sectionTitles: Record<string, string> = {
+  shop: 'Menu',
+  'customer-service': 'Socials',
+  about: 'Contact',
+};
+
+function RollText({ text }: { text: string }) {
+  const isRtl = /[\u0621-\u064a\u067e\u0686\u0698\u06a9\u06af\u06cc]/u.test(text);
+  const segments = isRtl ? text.split(/(\s+)/u).filter(Boolean) : Array.from(text);
+  const animatedSegmentCount = segments.filter((segment) => !/^\s+$/u.test(segment)).length;
+  let animatedSegmentIndex = 0;
+
+  return (
+    <span className={styles.rollText}>
+      <span className={styles.srOnly}>{text}</span>
+      <span className={styles.rollVisual} aria-hidden="true" dir={isRtl ? 'rtl' : 'ltr'}>
+        {segments.map((segment, index) => {
+          if (/^\s+$/u.test(segment)) {
+            return <span className={styles.rollSpace} key={`${index}-${segment}`}>{segment}</span>;
+          }
+
+          const visualIndex = isRtl
+            ? animatedSegmentCount - animatedSegmentIndex - 1
+            : animatedSegmentIndex;
+          animatedSegmentIndex += 1;
+          const transitionDelay = `${visualIndex * 18}ms`;
+
+          return (
+            <span className={styles.characterViewport} key={`${index}-${segment}`}>
+              <span className={styles.characterTrack} style={{ transitionDelay }}>
+                <span>{segment}</span>
+                <span>{segment}</span>
+                <span>{segment}</span>
+              </span>
+            </span>
+          );
+        })}
+      </span>
+    </span>
+  );
+}
 
 export function Footer({
   brandName,
-  brandTagline,
   columns,
+  instagramHref,
 }: FooterProps) {
-  const feedbackId = useId();
-  const [email, setEmail] = useState('');
-  const [status, setStatus] = useState<NewsletterStatus>('idle');
-  const [message, setMessage] = useState<string | null>(null);
-
-  const handleSubscribe = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (status === 'submitting') return;
-
-    const validationError = validateNewsletterEmail(email);
-    if (validationError) {
-      setStatus('error');
-      setMessage(validationError);
-      return;
-    }
-
-    setStatus('submitting');
-    setMessage(null);
-
-    try {
-      const result = await submitNewsletterEmail(email);
-      setStatus('success');
-      setMessage(result.message);
-      setEmail('');
-    } catch (error) {
-      setStatus('error');
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : 'ثبت ایمیل ممکن نشد. لطفاً دوباره تلاش کنید.',
-      );
-    }
-  };
-
   return (
     <footer className={styles.footer} dir="rtl">
-      <section className={styles.newsletter}>
-        <div className={styles.newsletterInner}>
-          <div className={styles.newsletterCopy}>
-            <span className={styles.eyebrow}>LUXORA PRIVÉ</span>
-            <h2 id="footer-newsletter-title" className={styles.newsletterTitle}>
-              وارد دنیای <span>LUXORA</span> شوید.
-            </h2>
-            <p className={styles.newsletterDescription}>
-              برای دریافت مجموعه‌های جدید، انتخاب‌های اختصاصی و پیشنهادهای ویژه
-              همراه ما باشید.
-            </p>
+      <section className={styles.mainFooter} aria-label="پاورقی لوکسورا">
+        <div className={styles.footerShell}>
+          <header className={styles.footerHeader}>
+            <div className={styles.brandBlock}>
+              <a className={styles.brandLockup} href="/">
+                <span className={styles.brandName}><RollText text="LUXORA" /></span>
+                <span className={styles.brandPersian}><RollText text={brandName} /></span>
+              </a>
+              <span className={styles.brandTagline} lang="en" dir="ltr">
+                Timeless beauty, for lasting moments.
+              </span>
+            </div>
+
+            <nav className={styles.footerNavigation} aria-label="ناوبری فوتر">
+              <div className={styles.navigationLinks}>
+                {navigationLinks.map((link) => (
+                  <a key={link.href} href={link.href} className={styles.navigationLink}>
+                    <RollText text={link.label} />
+                  </a>
+                ))}
+              </div>
+              <a className={styles.bookNow} href="/shop">
+                <RollText text="مشاهده مجموعه" />
+                <span className={styles.arrowWrapper} aria-hidden="true">
+                  <ArrowUpRight size={16} strokeWidth={1.5} />
+                </span>
+              </a>
+            </nav>
+          </header>
+
+          <div className={styles.footerInner}>
+            {columns.map((column, index) => (
+              <section className={styles.column} key={column.id}>
+                <div className={styles.columnHeading}>
+                  <span className={styles.badgeNumber} aria-hidden="true">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <h2 className={styles.badgeLabel}>
+                    {sectionTitles[column.id] ?? column.title}
+                  </h2>
+                </div>
+
+                {column.id === 'shop' && (
+                  <ul className={styles.linkList}>
+                    {column.links.slice(0, 3).map((link) => (
+                      <li key={link.id}>
+                        <a className={styles.footerLink} href={link.href}>
+                          <RollText text={link.label} />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {column.id === 'customer-service' && (
+                  <ul className={styles.linkList}>
+                    {socialLinks.map((link) => (
+                      <li key={link.id}>
+                        <a
+                          className={styles.footerLink}
+                          href={link.id === 'instagram' ? instagramHref : link.href}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          <RollText text={link.label} />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {column.id === 'about' && (
+                  <address className={styles.contactDetails}>
+                    <div className={styles.contactItem}>
+                      <span className={styles.contactType}>Email</span>
+                      <a className={styles.contactLink} href="mailto:concierge@luxora.ir">
+                        <RollText text="concierge@luxora.ir" />
+                      </a>
+                    </div>
+                    <div className={styles.contactItem}>
+                      <span className={styles.contactType}>Phone</span>
+                      <a className={styles.contactLink} href="tel:+982191004567">
+                        <RollText text="۰۲۱-۹۱۰۰۴۵۶۷" />
+                      </a>
+                    </div>
+                  </address>
+                )}
+              </section>
+            ))}
           </div>
 
-          <form
-            onSubmit={handleSubscribe}
-            className={styles.newsletterForm}
-            noValidate
-            aria-busy={status === 'submitting'}
-          >
-            <label htmlFor="footer-email" className="sr-only">
-              ایمیل شما
-            </label>
-            <input
-              id="footer-email"
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              value={email}
-              disabled={status === 'submitting'}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                if (status === 'error' || status === 'success') {
-                  setStatus('idle');
-                  setMessage(null);
-                }
-              }}
-              placeholder="ایمیل شما"
-              className={styles.input}
-              aria-invalid={status === 'error'}
-              aria-describedby={message ? feedbackId : undefined}
-            />
-            <button
-              type="submit"
-              className={styles.subscribeButton}
-              disabled={status === 'submitting'}
-            >
-              <span>{status === 'submitting' ? 'در حال ثبت...' : 'عضویت'}</span>
-              <span className={styles.buttonArrow}>↗</span>
-            </button>
+          <div className={styles.marquee} aria-hidden="true">
+            <div className={styles.marqueeTrack}>
+              <div className={styles.marqueeGroup}>
+                <span>LUXORA</span>
+                <span>LUXORA</span>
+                <span>LUXORA</span>
+                <span>LUXORA</span>
+              </div>
+              <div className={styles.marqueeGroup}>
+                <span>LUXORA</span>
+                <span>LUXORA</span>
+                <span>LUXORA</span>
+                <span>LUXORA</span>
+              </div>
+            </div>
+          </div>
 
-            {message ? (
-              <p
-                id={feedbackId}
-                className={
-                  status === 'success'
-                    ? styles.newsletterSuccess
-                    : styles.newsletterError
-                }
-                role={status === 'error' ? 'alert' : 'status'}
-              >
-                {message}
-              </p>
-            ) : null}
-          </form>
-        </div>
-      </section>
-
-      <section className={styles.mainFooter}>
-        <span className={styles.watermark} aria-hidden="true">
-          LUXORA
-        </span>
-
-        <div className={styles.footerInner}>
-          <div className={styles.brandColumn}>
-            <a href="/" className={styles.brandName}>
-              {brandName}
-            </a>
-            <span className={styles.brandMeta}>LUXORA / PRIVATE COLLECTION</span>
-            {brandTagline && <p className={styles.tagline}>{brandTagline}</p>}
-            <span className={styles.established}>EST. 2026</span>
-
-            <div className={styles.designerCredit}>
-              <span className={styles.designerCreditLabel}>طراحی و توسعه</span>
-              <span className={styles.designerCreditValue} aria-hidden="true">
-                —
+          <div className={styles.copyright}>
+            <span>© {new Date().getFullYear()} {brandName}</span>
+            <div className={styles.copyrightLinks}>
+              <a href="/privacy"><RollText text="حریم خصوصی" /></a>
+              <span className={styles.designerCredit}>
+                طراحی سایت توسط{' '}
+                <a href="https://vorqen.ir" target="_blank" rel="noopener noreferrer">
+                  <RollText text="Vorqen" />
+                </a>
               </span>
             </div>
           </div>
-
-          {columns.map((column) => (
-            <div key={column.id} className={styles.column}>
-              <div className={styles.titleRow}>
-                <span className={styles.titleAccent} />
-                <h3 className={styles.columnTitle}>{column.title}</h3>
-              </div>
-
-              <ul className={styles.linkList}>
-                {column.links.map((link) => (
-                  <li key={link.id}>
-                    <a href={link.href} className={styles.link}>
-                      {link.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-
-              {column.id === 'about' && (
-                <div className={styles.socialBlock}>
-                  <span className={styles.socialLabel}>دنبال‌مان کنید</span>
-                  <div className={styles.socialLinks}>
-                    {socialLinks.map((social) => (
-                      <a
-                        key={social.name}
-                        href={social.href}
-                        className={styles.socialLink}
-                        aria-label={social.label}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <SocialIcon name={social.name} size={17} aria-hidden="true" />
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-
-        <div className={styles.copyright}>
-          <p>
-            © {new Date().getFullYear()} {brandName}. تمامی حقوق محفوظ است.
-          </p>
-          <nav className={styles.legalLinks}>
-            <a href="/privacy">حریم خصوصی</a>
-            <a href="/terms">شرایط استفاده</a>
-            <a href="/returns">بازگشت کالا</a>
-          </nav>
         </div>
       </section>
     </footer>
   );
 }
+
+export default Footer;

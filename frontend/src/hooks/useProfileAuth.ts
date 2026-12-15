@@ -4,14 +4,16 @@ import {
   clearProfileSession,
   loginCustomer,
   logoutCustomer,
+  PROFILE_REMEMBER_KEY,
+  registerCustomer,
   readProfileSession,
   updateCustomerProfile,
   type CustomerProfile,
   type ProfileSession,
+  type RegisterCustomerInput,
 } from '../services/profileAuth';
 import { isAuthenticatedForApi, writeAccessToken } from '../services/api/http';
 import { refreshCommerceFromServer } from '../services/commerceSync';
-import { PROFILE_REMEMBER_KEY } from '../services/profileAuth';
 
 /**
  * Module-level customer session store — shared by Profile page and Header.
@@ -81,6 +83,12 @@ export function useProfileAuth() {
     [],
   );
 
+  const register = useCallback(async (input: RegisterCustomerInput) => {
+    const next = await registerCustomer(input);
+    setSession(next);
+    return next;
+  }, []);
+
   const logout = useCallback(() => {
     logoutCustomer();
     setSession(null);
@@ -109,6 +117,7 @@ export function useProfileAuth() {
     customer: current?.customer ?? null,
     isAuthenticated: Boolean(current),
     login,
+    register,
     logout,
     updateProfile,
     refresh,

@@ -10,9 +10,13 @@ import styles from './ProductCard.module.css';
 
 interface ProductCardProps {
   product: Product;
+  variant?: 'standard' | 'editorial' | 'category';
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({
+  product,
+  variant = 'standard',
+}: ProductCardProps) {
   const {
     name,
     price,
@@ -35,7 +39,15 @@ export function ProductCard({ product }: ProductCardProps) {
   };
 
   return (
-    <article className={styles.card}>
+    <article
+      className={`${styles.card} ${
+        variant === 'editorial'
+          ? styles.editorialCard
+          : variant === 'category'
+          ? styles.categoryCard
+          : ''
+      }`}
+    >
       <div className={styles.imageWrapper}>
         <Link
           to={href}
@@ -51,7 +63,23 @@ export function ProductCard({ product }: ProductCardProps) {
           />
         </Link>
 
-        {badge ? <span className={styles.badge}>{badge}</span> : null}
+        {badge ? (
+          <span
+            className={`${styles.badge} ${
+              variant === 'category' ? styles.categoryBadge : ''
+            } ${
+              variant === 'category' && badge === 'تخفیف'
+                ? styles.saleBadge
+                : ''
+            } ${
+              variant === 'category' && badge === 'جدید'
+                ? styles.newBadge
+                : ''
+            }`}
+          >
+            {badge}
+          </span>
+        ) : null}
 
         <button
           type="button"

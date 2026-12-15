@@ -73,6 +73,168 @@
   outline-offset: 3px;
 }
 
+.carouselSection .header {
+  margin-bottom: 20px;
+}
+
+.carouselSection .eyebrow {
+  color: #a8864e;
+}
+
+.rail {
+  min-width: 0;
+  direction: rtl;
+}
+
+.railViewport {
+  --rail-card-width: clamp(230px, 30vw, 340px);
+  width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: max(12px, calc((100% - var(--rail-card-width)) / 2));
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.railViewport::-webkit-scrollbar {
+  display: none;
+}
+
+.railViewport[data-dragging='true'] {
+  cursor: grabbing;
+  scroll-snap-type: none;
+}
+
+.railViewport[data-dragging='true'] .railSlide {
+  transition: none;
+}
+
+.railViewport:focus-visible {
+  outline: 2px solid #b89b5e;
+  outline-offset: 4px;
+}
+
+.railTrack {
+  display: flex;
+  width: max-content;
+  gap: clamp(14px, 2vw, 24px);
+  padding: 8px max(12px, calc((100% - var(--rail-card-width)) / 2)) 18px;
+}
+
+.railSlide {
+  flex: 0 0 var(--rail-card-width);
+  scroll-snap-align: center;
+  transform: scale(0.94);
+  opacity: 0.72;
+  filter: saturate(0.82);
+  transition:
+    transform 420ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    opacity 320ms ease,
+    filter 320ms ease;
+}
+
+.railSlide[data-active='true'] {
+  transform: scale(1);
+  opacity: 1;
+  filter: saturate(1);
+}
+
+.railControls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 18px;
+  width: min(100%, 440px);
+  margin-inline-start: auto;
+  direction: rtl;
+}
+
+.railProgress {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.railProgressStep {
+  flex: 1 1 0;
+  min-width: 14px;
+  height: 24px;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.railProgressStep:focus-visible,
+.railArrow:focus-visible {
+  outline: 2px solid #b89b5e;
+  outline-offset: 3px;
+}
+
+.railProgressFill {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background: rgba(26, 27, 30, 0.15);
+  transform: scaleX(0.22);
+  transform-origin: right center;
+  transition:
+    transform 360ms ease,
+    background-color 360ms ease;
+}
+
+.railProgressFill[data-complete='true'] {
+  background: #a8864e;
+  transform: scaleX(1);
+}
+
+.railCounter {
+  color: #6f6d67;
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  direction: ltr;
+}
+
+.railArrows {
+  display: flex;
+  gap: 7px;
+}
+
+.railArrow {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid rgba(26, 27, 30, 0.13);
+  border-radius: 50%;
+  color: #34332f;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease;
+}
+
+.railArrow:hover:not(:disabled) {
+  border-color: #1a1b1e;
+  color: #fff;
+  background: #1a1b1e;
+  transform: translateY(-1px);
+}
+
+.railArrow:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
 /* Complementary: quieter than related, still intentional */
 .secondary .title {
   font-size: clamp(20px, 2.6vw, 26px);
@@ -127,6 +289,24 @@
     margin-bottom: 20px;
   }
 
+  .carouselSection .header {
+    margin-bottom: 12px;
+  }
+
+  .railViewport {
+    --rail-card-width: clamp(220px, 76vw, 290px);
+  }
+
+  .railControls {
+    gap: 12px;
+    width: 100%;
+  }
+
+  .railArrow {
+    width: 34px;
+    height: 34px;
+  }
+
   .subtitle {
     font-size: 12px;
   }
@@ -149,6 +329,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .shopLink {
+    transition: none;
+  }
+
+  .railSlide,
+  .railProgressFill,
+  .railArrow {
     transition: none;
   }
 }

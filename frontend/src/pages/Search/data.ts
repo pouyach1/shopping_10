@@ -1,5 +1,5 @@
 import type { SearchProduct, TrendingSearch } from './types';
-import { bestSellerProducts, customerFavoriteProducts } from '../Home/data';
+import { bestSellerProducts } from '../Home/data';
 
 export const trendingSearches: TrendingSearch[] = [
   { id: 'trend-1', term: 'پالتو پشمی' },
@@ -74,28 +74,6 @@ export const searchableProducts: SearchProduct[] = [
     material: 'Cotton',
     brand: 'LUXORA',
     sizes: ['S', 'M', 'L', 'XL'],
-    popularity: 50,
-    createdAt: '2026-01-01',
-  },
-  {
-    ...customerFavoriteProducts[0],
-    category: 'women',
-    description: 'پالتو پشمی محبوب مشتریان.',
-    tags: ['پالتو', 'پشمی', 'محبوب'],
-    material: 'Wool',
-    brand: 'LUXORA',
-    sizes: ['M', 'L'],
-    popularity: 50,
-    createdAt: '2026-01-01',
-  },
-  {
-    ...customerFavoriteProducts[1],
-    category: 'women',
-    description: 'بلوز حریر محبوب برای استایل روزمره.',
-    tags: ['بلوز', 'حریر', 'محبوب'],
-    material: 'Silk',
-    brand: 'LUXORA',
-    sizes: ['S', 'M'],
     popularity: 50,
     createdAt: '2026-01-01',
   },

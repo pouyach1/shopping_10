@@ -200,6 +200,7 @@ export function useSearch(
         number,
         number,
       ],
+      categories: options.initialCategories ?? [],
     });
   };
 

@@ -3,6 +3,7 @@ import { TrustStrip } from '../../components/home/TrustStrip';
 import { Categories } from '../../components/home/Categories';
 import { BestSellers } from '../../components/home/BestSellers';
 import { PromoBanner } from '../../components/home/PromoBanner';
+import { InstagramFeed } from '../../components/home/InstagramFeed';
 
 import {
   featureItems,
@@ -10,6 +11,9 @@ import {
   bestSellerProducts,
   heroContent,
   promoBannerContent,
+  instagramHandle,
+  instagramPosts,
+  instagramProfileUrl,
 } from './data';
 
 import styles from './Home.module.css';
@@ -51,6 +55,12 @@ export function Home() {
         ctaHref={promoBannerContent.ctaHref}
         imageSrc={promoBannerContent.imageSrc}
         imageAlt={promoBannerContent.imageAlt}
+      />
+
+      <InstagramFeed
+        handle={instagramHandle}
+        images={instagramPosts}
+        profileHref={instagramProfileUrl}
       />
     </div>
   );

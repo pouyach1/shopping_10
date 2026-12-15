@@ -19,7 +19,6 @@ import cashmereSweater from '../assets/images/products/cashmere-sweater.webp';
 import pleatedSkirt from '../assets/images/products/pleated-skirt.webp';
 import classicShirt from '../assets/images/products/classic-shirt.webp';
 import accessories from '../assets/images/categories/accessories.webp';
-import promo from '../assets/images/banners/luxora-promo-woman.webp';
 
 export const siteImages = {
   hero: {
@@ -44,7 +43,8 @@ export const siteImages = {
   },
 
   banners: {
-    promo,
+    promo: '/images/edit/edit-1.png',
+    shoeEditorial: '/images/edit/edit-2.png',
   },
 } as const;
 

@@ -1,6 +1,8 @@
 .bestSellers {
   padding: 80px 16px 100px;
-  background-color: #F1EFEA;
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(184, 155, 94, 0.08), transparent 56%),
+    linear-gradient(180deg, #f3f0e9 0%, #f8f6f1 100%);
 }
 
 .bestSellersInner {
@@ -27,8 +29,9 @@
 }
 
 .title {
+  position: relative;
   margin: 0;
-  padding: 0;
+  padding-inline-end: 16px;
   direction: rtl;
   text-align: right;
 
@@ -43,9 +46,21 @@
   line-height: 1.6;
   letter-spacing: 0;
 
-  color: #1A1A1A;
+  color: #25231f;
 
   text-wrap: balance;
+}
+
+.title::before {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 0;
+  width: 3px;
+  height: 58%;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #d7bd86, #a98a4f);
+  content: '';
+  transform: translateY(-50%);
 }
 
 .description {
@@ -65,22 +80,25 @@
   line-height: 1.9;
   letter-spacing: 0;
 
-  color: #6B6B6B;
+  color: #726d63;
 }
 
 .viewAll {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 9px;
 
   margin-top: 0;
   min-height: 44px;
-  padding: 10px 24px;
+  padding: 9px 18px;
 
   direction: rtl;
 
-  background-color: #1A1A1A;
-  color: #FFFFFF;
+  border: 1px solid rgba(169, 138, 79, 0.42);
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.64);
+  color: #39352d;
 
   font-family:
     'Vazirmatn',
@@ -93,18 +111,31 @@
   line-height: 1.6;
 
   text-decoration: none;
-  border-radius: 999px;
 
   transition:
     background-color var(--motion-micro, 180ms) ease,
     transform var(--motion-micro, 180ms) var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1)),
-    box-shadow var(--motion-micro, 180ms) ease;
+    box-shadow var(--motion-micro, 180ms) ease,
+    border-color var(--motion-micro, 180ms) ease,
+    color var(--motion-micro, 180ms) ease;
+}
+
+.viewAll svg {
+  color: #9c7d43;
+  transition: transform 240ms var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .viewAll:hover {
-  background-color: #2D2D2D;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(26, 26, 26, 0.16);
+  border-color: #2d2922;
+  background-color: #2d2922;
+  color: #fffdf8;
+  transform: translateY(-2px);
+  box-shadow: 0 9px 22px rgba(57, 48, 32, 0.16);
+}
+
+.viewAll:hover svg {
+  color: #e4cf9d;
+  transform: translateX(-3px);
 }
 
 .viewAll:active {
@@ -118,21 +149,28 @@
 
 @media (max-width: 767px) {
   .bestSellers {
-    padding: 64px 16px 80px;
+    padding: 58px 16px 76px;
   }
 
   .header {
-    margin-bottom: 32px;
+    margin-bottom: 28px;
   }
 
   .title {
     font-size: 1.5rem;
-    line-height: 1.7;
+    line-height: 1.55;
   }
 
   .description {
     font-size: 0.8125rem;
     line-height: 1.9;
+  }
+
+  .viewAll {
+    min-height: 42px;
+    padding: 8px 14px;
+    gap: 7px;
+    font-size: 0.75rem;
   }
 }
 
@@ -153,7 +191,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .viewAll:hover {
+  .viewAll,
+  .viewAll svg {
+    transition: none;
+  }
+
+  .viewAll:hover,
+  .viewAll:hover svg {
     transform: none;
   }
 }

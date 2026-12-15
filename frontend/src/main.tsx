@@ -11,6 +11,8 @@ import '@fontsource/vazirmatn/arabic-700.css'
 import '@fontsource/vazirmatn/latin-400.css'
 import '@fontsource/vazirmatn/latin-700.css'
 
+window.history.scrollRestoration = 'manual'
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>

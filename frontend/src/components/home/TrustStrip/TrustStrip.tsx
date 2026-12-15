@@ -28,7 +28,7 @@ const iconMap: Record<string, LucideIcon> = {
 export function TrustStrip({ features }: TrustStripProps) {
   return (
     <section className={styles.strip} aria-label="اطلاعات اعتماد فروشگاه">
-      <Reveal variant="subtle" as="div">
+      <Reveal variant="subtle" as="div" stagger>
         <ul className={styles.list}>
           {features.map((feature) => {
             const Icon = iconMap[feature.icon] || Award;
@@ -45,7 +45,11 @@ export function TrustStrip({ features }: TrustStripProps) {
             );
 
             return (
-              <li key={feature.id} className={styles.item}>
+              <li
+                key={feature.id}
+                className={styles.item}
+                data-reveal-child
+              >
                 {feature.href ? (
                   <Link to={feature.href} className={styles.link}>
                     {body}
